@@ -1,0 +1,2 @@
+{"id":"Fabric 1.20.1","type":"modified","mainClass":"net.fabricmc.loader.impl.launch.knot.KnotClient","arguments":{"game":[{"values":["--username"],"rules":[]}]},
+"libraries":[{"name":"net.fabricmc:intermediary:1.20.1"},{"name":"net.fabricmc:fabric-loader:0.15.7"}]}

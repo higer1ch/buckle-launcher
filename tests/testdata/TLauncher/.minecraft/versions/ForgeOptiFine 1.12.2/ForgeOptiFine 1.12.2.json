@@ -1,0 +1,2 @@
+{"id":"ForgeOptiFine 1.12.2","type":"modified","mainClass":"net.minecraft.launchwrapper.Launch","minecraftArguments":"--username ${auth_player_name}",
+"libraries":[{"name":"net.minecraftforge:forge:1.12.2-14.23.5.2860"}]}

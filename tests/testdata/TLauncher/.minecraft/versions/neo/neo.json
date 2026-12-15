@@ -1,0 +1,2 @@
+{"id":"neo","type":"modified","mainClass":"cpw.mods.bootstraplauncher.BootstrapLauncher","arguments":{"game":[{"values":["--fml.neoForgeVersion"]},{"values":["21.1.200"]},{"values":["--fml.mcVersion"]},{"values":["1.21.1"]}]},
+"libraries":[{"name":"net.minecraftforge:forge:1.0-2.0"}]}
