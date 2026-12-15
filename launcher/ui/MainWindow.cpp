@@ -66,6 +66,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QProgressDialog>
+#include <QScreen>
 #include <QShortcut>
 #include <QStatusBar>
 #include <QToolBar>
@@ -748,7 +749,7 @@ void MainWindow::applyViewMode()
         m_prettyView->show();
         m_prettyView->listWidget()->setFocus();
         if (!isVisible() && APPLICATION->settings()->get("MainWindowGeometry").toString().isEmpty())
-            resize(1120, 710);
+            resize(QSize(1200, 730).boundedTo(screen()->availableSize() * 0.9));  // wide enough for the texts of all buttons
     } else {
         m_prettyMode = false;
         m_prettyView->hide();
