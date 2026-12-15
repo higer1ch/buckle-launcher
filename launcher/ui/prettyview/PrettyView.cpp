@@ -1,0 +1,728 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Buckle - Minecraft Launcher
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#pragma once
+#include "PrettyView.h"
+
+#include <QAbstractItemModel>
+#include <QDateTime>
+#include <QDragEnterEvent>
+#include <QFile>
+#include <QFontDatabase>
+#include <QHBoxLayout>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QKeyEvent>
+#include <QListWidget>
+#include <QLocale>
+#include <QMimeData>
+#include <QPainter>
+#include <QPushButton>
+#include <QScrollBar>
+#include <QStyledItemDelegate>
+#include <QVBoxLayout>
+
+#include <algorithm>
+
+#include "Application.h"
+#include "FileSystem.h"
+#include "InstanceList.h"
+#include "MMCTime.h"
+#include "settings/SettingsObject.h"
+
+namespace {
+
+const QColor SIDE(0x1f, 0x19, 0x15);
+const QColor SIDE_HOVER(0x2a, 0x21, 0x1b);
+const QColor CREAM(0xf1, 0xee, 0xe2);
+const QColor DIM(0xb3, 0xa7, 0x97);
+const QColor TAN(0xb9, 0x8a, 0x5c);
+const QColor LEATHER(0x6f, 0x42, 0x26);
+const QColor DARK_LEATHER(0x24, 0x13, 0x0b);
+const QColor SHADOW(0, 0, 0, 150);
+
+enum Roles {
+    IdRole = Qt::UserRole,  // instance id, empty for group headers
+    GroupNameRole,
+    VersionRole,
+    CollapsedRole,
+    CountRole,
+    MarkedRole,  // the selected instance, or a collapsed group that contains it
+};
+
+/// The font is 8 pixels high, so only multiples of 8 look sharp
+QFont pixelFont(int size)
+{
+    static const QString family = [] {
+        const int id = QFontDatabase::addApplicationFont(":/buckle_view/BucklePixel.ttf");
+        const auto families = QFontDatabase::applicationFontFamilies(id);
+        return families.isEmpty() ? QString() : families.first();
+    }();
+    QFont font;
+    if (!family.isEmpty())
+        font.setFamilies({ family, QFont().family() });
+    font.setPixelSize(size);
+    return font;
+}
+
+/// Text with a hard shadow, as in the game
+void drawPixelText(QPainter& p, const QRect& rect, int flags, const QString& text, const QColor& color, const QColor& shadow = SHADOW)
+{
+    const QFontMetrics metrics(p.font());
+    const QString shown = metrics.elidedText(text, Qt::ElideRight, rect.width());
+    const int offset = qMax(1, p.font().pixelSize() / 8);
+    p.setPen(shadow);
+    p.drawText(rect.translated(offset, offset), flags | Qt::TextSingleLine, shown);
+    p.setPen(color);
+    p.drawText(rect, flags | Qt::TextSingleLine, shown);
+}
+
+QPixmap scaled(const QString& name, int factor)
+{
+    const QPixmap pixmap(":/buckle_view/" + name);
+    return pixmap.scaled(pixmap.size() * factor, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+}
+
+void drawStitches(QPainter& p, const QRect& rect)
+{
+    p.save();
+    QPen pen(QColor(0xb9, 0x8a, 0x5c, 0x80), 2);
+    pen.setDashPattern({ 4, 2 });
+    pen.setCapStyle(Qt::FlatCap);
+    p.setPen(pen);
+    p.drawRect(rect.adjusted(5, 5, -5, -5));
+    p.restore();
+}
+
+/// "1.21.1, NeoForge". Read from the file directly: loading the component list of every instance would be slow.
+QString versionText(BaseInstance* instance)
+{
+    static const QList<std::pair<QString, QString>> loaders = {
+        { "net.neoforged", "NeoForge" },          { "net.minecraftforge", "Forge" },
+        { "net.fabricmc.fabric-loader", "Fabric" }, { "org.quiltmc.quilt-loader", "Quilt" },
+        { "com.mumfrey.liteloader", "LiteLoader" },
+    };
+    QFile file(FS::PathCombine(instance->instanceRoot(), "mmc-pack.json"));
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+
+    QHash<QString, QString> versions;
+    for (const auto value : QJsonDocument::fromJson(file.readAll()).object().value("components").toArray()) {
+        const auto component = value.toObject();
+        versions.insert(component.value("uid").toString(), component.value("version").toString());
+    }
+    QStringList parts;
+    if (const auto minecraft = versions.value("net.minecraft"); !minecraft.isEmpty())
+        parts << minecraft;
+    for (const auto& [uid, name] : loaders) {
+        if (versions.contains(uid)) {
+            parts << name;
+            break;
+        }
+    }
+    return parts.join(", ");
+}
+
+class ListDelegate : public QStyledItemDelegate {
+   public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex& index) const override
+    {
+        return { 100, index.data(IdRole).toString().isEmpty() ? 40 : 56 };
+    }
+
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+    {
+        QPainter& p = *painter;
+        p.save();
+        p.setFont(pixelFont(16));
+        const bool hover = option.state & QStyle::State_MouseOver;
+        const bool marked = index.data(MarkedRole).toBool();
+        const QString text = index.data(Qt::DisplayRole).toString();
+
+        if (index.data(IdRole).toString().isEmpty()) {
+            const QRect r = option.rect.adjusted(0, 4, 0, 0);
+            const QColor color = hover || marked ? CREAM : DIM;
+            if (hover)
+                p.fillRect(r, SIDE_HOVER);
+            p.fillRect(r.left(), r.bottom() - 1, r.width(), 2, marked ? TAN : Qt::black);
+            drawArrow(p, { r.left() + 8, r.center().y() - 6 }, index.data(CollapsedRole).toBool(), color);
+            const QString count = index.data(CountRole).toString();
+            const int countWidth = QFontMetrics(p.font()).horizontalAdvance(count);
+            drawPixelText(p, r.adjusted(26, 0, -countWidth - 18, 0), Qt::AlignLeft | Qt::AlignVCenter, text, color);
+            drawPixelText(p, r.adjusted(0, 0, -10, 0), Qt::AlignRight | Qt::AlignVCenter, count, color);
+        } else {
+            const QRect r = option.rect;
+            if (marked) {
+                p.fillRect(r, LEATHER);
+                drawStitches(p, r);
+            } else if (hover) {
+                p.fillRect(r, SIDE_HOVER);
+            }
+            const auto icon = index.data(Qt::DecorationRole).value<QIcon>();
+            icon.paint(&p, QRect(r.left() + 10, r.top() + 10, 36, 36));
+            const QString version = index.data(VersionRole).toString();
+            const QRect textRect(r.left() + 58, r.top() + 8, r.width() - 68, 20);
+            drawPixelText(p, version.isEmpty() ? textRect.translated(0, 10) : textRect, Qt::AlignLeft | Qt::AlignVCenter, text, CREAM);
+            drawPixelText(p, textRect.translated(0, 20), Qt::AlignLeft | Qt::AlignVCenter, version,
+                          marked ? QColor(0xe4, 0xd3, 0xbf) : DIM);
+        }
+        if (option.state & QStyle::State_HasFocus && option.state & QStyle::State_KeyboardFocusChange) {
+            p.setPen(QPen(CREAM, 2));
+            p.drawRect(option.rect.adjusted(1, 1, -1, -1));
+        }
+        p.restore();
+    }
+
+   private:
+    static void drawArrow(QPainter& p, QPoint at, bool collapsed, const QColor& color)
+    {
+        // a triangle of 2 px squares
+        for (int i = 0; i < 3; i++) {
+            if (collapsed)
+                p.fillRect(at.x() + 2 + i * 2, at.y() + 1 + i * 2, 2, 10 - i * 4, color);
+            else
+                p.fillRect(at.x() + i * 2, at.y() + 3 + i * 2, 10 - i * 4, 2, color);
+        }
+    }
+};
+
+}  // namespace
+
+class PixelButton : public QPushButton {
+   public:
+    PixelButton(const QColor& background, QWidget* parent) : QPushButton(parent), m_background(background)
+    {
+        setCursor(Qt::PointingHandCursor);
+        setFont(pixelFont(16));
+        setAttribute(Qt::WA_Hover);
+    }
+    void setSubtitle(const QString& text) { m_subtitle = text; }
+    QSize sizeHint() const override
+    {
+        const QFontMetrics metrics(font());
+        const int width = qMax(metrics.horizontalAdvance(text()), metrics.horizontalAdvance(m_subtitle));
+        return { width + iconSize().width() + 30, m_subtitle.isEmpty() ? 40 : 52 };
+    }
+    QSize minimumSizeHint() const override { return { 0, sizeHint().height() }; }
+
+   protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.fillRect(rect(), underMouse() || isDown() ? SIDE_HOVER : m_background);
+        const int size = iconSize().width();
+        icon().paint(&p, QRect(10, (height() - size) / 2, size, size));
+        p.setFont(font());
+        const QRect area = rect().adjusted(size + 20, 0, -8, 0);
+        if (m_subtitle.isEmpty()) {
+            drawPixelText(p, area, Qt::AlignLeft | Qt::AlignVCenter, text(), CREAM);
+        } else {
+            drawPixelText(p, QRect(area.left(), 6, area.width(), 20), Qt::AlignLeft | Qt::AlignVCenter, text(), CREAM);
+            drawPixelText(p, QRect(area.left(), 26, area.width(), 20), Qt::AlignLeft | Qt::AlignVCenter, m_subtitle, DIM);
+        }
+        if (hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange)) {
+            p.setPen(QPen(CREAM, 2));
+            p.drawRect(rect().adjusted(1, 1, -1, -1));
+        }
+    }
+
+   private:
+    QColor m_background;
+    QString m_subtitle;
+};
+
+/// The buckle
+class PlayButton : public QPushButton {
+   public:
+    explicit PlayButton(QWidget* parent)
+        : QPushButton(parent), m_play(scaled("play.png", 3)), m_hover(scaled("play-hover.png", 3)), m_stop(scaled("stop.png", 3))
+    {
+        setCursor(Qt::PointingHandCursor);
+        setAttribute(Qt::WA_Hover);
+        setFixedSize(m_play.size());
+    }
+    void setStop(bool stop)
+    {
+        m_isStop = stop;
+        update();
+    }
+
+   protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.drawPixmap(0, 0, m_isStop ? m_stop : underMouse() && isEnabled() ? m_hover : m_play);
+        if (!isEnabled())
+            p.fillRect(QRect(15, 15, width() - 30, height() - 30), QColor(0x3a, 0x30, 0x28, 0xc0));
+
+        // long translations get a smaller font
+        int size = 32;
+        while (size > 16 && QFontMetrics(pixelFont(size)).horizontalAdvance(text()) > width() - (m_isStop ? 48 : 86))
+            size -= 8;
+        p.setFont(pixelFont(size));
+        const int textWidth = QFontMetrics(p.font()).horizontalAdvance(text());
+        const int arrowWidth = m_isStop ? 0 : 38;
+        const int down = isDown() ? 2 : 0;
+        int x = (width() - textWidth - arrowWidth) / 2;
+        const QColor color = isEnabled() ? QColor(Qt::white) : DIM;
+        if (!m_isStop) {
+            static const int rows[] = { 2, 4, 5, 7, 8, 8, 7, 5, 4, 2 };
+            const int top = (height() - 30) / 2 + down;
+            for (int pass = 0; pass < 2; pass++) {
+                const int shift = pass == 0 ? 3 : 0;
+                for (int i = 0; i < 10; i++)
+                    p.fillRect(x + shift, top + i * 3 + shift, rows[i] * 3, 3, pass == 0 ? DARK_LEATHER : color);
+            }
+            x += arrowWidth;
+        }
+        drawPixelText(p, QRect(x, down, textWidth + 8, height()), Qt::AlignLeft | Qt::AlignVCenter, text(), color, DARK_LEATHER);
+        if (hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange)) {
+            p.setPen(QPen(Qt::white, 3));
+            p.drawRect(rect().adjusted(19, 19, -20, -20));
+        }
+    }
+
+   private:
+    QPixmap m_play, m_hover, m_stop;
+    bool m_isStop = false;
+};
+
+class HeroWidget : public QWidget {
+   public:
+    explicit HeroWidget(QWidget* parent) : QWidget(parent), m_leather(scaled("leather.png", 4)), m_belt(scaled("belt.png", 12)) {}
+    void setTexts(const QString& title, const QString& subtitle)
+    {
+        m_title = title;
+        m_subtitle = subtitle;
+        update();
+    }
+
+   protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.drawTiledPixmap(rect(), m_leather);
+        p.setOpacity(0.35);
+        p.drawPixmap(width() - m_belt.width() - 56, qMin(20, height() - m_belt.height() - 80), m_belt);
+        p.setOpacity(1);
+        QLinearGradient shade(0, 0, 0, height());
+        shade.setColorAt(0, QColor(16, 11, 8, 0xb0));
+        shade.setColorAt(0.22, QColor(16, 11, 8, 0));
+        shade.setColorAt(0.42, QColor(16, 11, 8, 0));
+        shade.setColorAt(0.88, QColor(16, 11, 8, 0xe8));
+        shade.setColorAt(1, QColor(16, 11, 8, 0xe8));
+        p.fillRect(rect(), shade);
+
+        const int room = width() - 56;
+        int size = 48;
+        while (size > 24 && QFontMetrics(pixelFont(size)).horizontalAdvance(m_title) > room)
+            size -= 8;
+        p.setFont(pixelFont(size));
+        drawPixelText(p, QRect(28, height() - 116, room, 60), Qt::AlignLeft | Qt::AlignBottom, m_title, CREAM);
+        p.setFont(pixelFont(16));
+        drawPixelText(p, QRect(28, height() - 50, room, 24), Qt::AlignLeft | Qt::AlignVCenter, m_subtitle, QColor(0xe6, 0xdf, 0xd0));
+    }
+
+   private:
+    QPixmap m_leather, m_belt;
+    QString m_title, m_subtitle;
+};
+
+class StrapWidget : public QWidget {
+   public:
+    explicit StrapWidget(QWidget* parent) : QWidget(parent), m_strap(scaled("strap.png", 3)) { setFixedHeight(126); }
+    void setStats(const QString& lastLabel, const QString& last, const QString& totalLabel, const QString& total)
+    {
+        m_texts = { lastLabel, last, totalLabel, total };
+        update();
+    }
+
+   protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.fillRect(rect(), QColor(0x14, 0x10, 0x0d));
+        p.drawTiledPixmap(0, 18, width(), m_strap.height(), m_strap);
+        const int center = width() / 2;
+        for (int distance : { 200, 260 }) {
+            if (distance == 260 && width() < 1000)
+                continue;  // would touch the texts
+            for (int x : { center - distance - 6, center + distance - 6 }) {
+                p.fillRect(x, 57, 12, 12, DARK_LEATHER);
+                p.fillRect(x, 69, 12, 3, QColor(0x8d, 0x58, 0x34));
+            }
+        }
+        if (m_texts.size() != 4 || m_texts[1].isEmpty())
+            return;
+        p.setFont(pixelFont(16));
+        const int room = center - 28 - (width() < 1000 ? 220 : 280);
+        for (int side = 0; side < 2; side++) {
+            const int flags = (side == 0 ? Qt::AlignLeft : Qt::AlignRight) | Qt::AlignVCenter;
+            const QRect line(side == 0 ? 28 : width() - 28 - room, 41, room, 22);
+            drawPixelText(p, line, flags, m_texts[side * 2], QColor(0xe0, 0xc4, 0xa3), DARK_LEATHER);
+            drawPixelText(p, line.translated(0, 22), flags, m_texts[side * 2 + 1], QColor(0xf4, 0xe6, 0xd2), DARK_LEATHER);
+        }
+    }
+
+   private:
+    QPixmap m_strap;
+    QStringList m_texts;
+};
+
+PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection, QWidget* parent)
+    : QWidget(parent), m_model(model), m_selection(selection)
+{
+    setObjectName("prettyView");
+    setAcceptDrops(true);
+    setMinimumSize(900, 500);
+
+    auto* side = new QWidget(this);
+    side->setFixedWidth(284);
+    side->setAutoFillBackground(true);
+    QPalette sidePalette;
+    sidePalette.setColor(QPalette::Window, SIDE);
+    side->setPalette(sidePalette);
+
+    m_list = new QListWidget(side);
+    m_list->setItemDelegate(new ListDelegate(m_list));
+    m_list->setFrameShape(QFrame::NoFrame);
+    m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    m_list->verticalScrollBar()->setSingleStep(28);
+    m_list->setMouseTracking(true);
+    m_list->setContextMenuPolicy(Qt::CustomContextMenu);
+    // independent of the application theme
+    m_list->setStyleSheet(
+        "QListWidget { background: #1f1915; border: none; outline: none; }"
+        "QScrollBar:vertical { background: #1f1915; width: 10px; margin: 0; border: none; }"
+        "QScrollBar::handle:vertical { background: #4a382b; min-height: 32px; border: none; }"
+        "QScrollBar::handle:vertical:hover { background: #6f4226; }"
+        "QScrollBar::add-line, QScrollBar::sub-line { height: 0; border: none; }"
+        "QScrollBar::add-page, QScrollBar::sub-page { background: none; }");
+    m_list->installEventFilter(this);
+
+    m_addButton = new PixelButton(SIDE, side);
+    m_addButton->setIcon(QIcon(":/icons/buckle/24x24/new.png"));
+    m_settingsButton = new PixelButton(SIDE, side);
+    m_settingsButton->setIcon(QIcon(":/icons/buckle/24x24/settings.png"));
+    for (auto* button : { m_addButton, m_settingsButton })
+        button->setIconSize({ 24, 24 });
+
+    auto* line = new QFrame(side);
+    line->setFixedHeight(1);
+    line->setStyleSheet("background: black; border: none;");
+    auto* sideLayout = new QVBoxLayout(side);
+    sideLayout->setContentsMargins(8, 8, 8, 8);
+    sideLayout->setSpacing(2);
+    sideLayout->addWidget(m_list, 1);
+    sideLayout->addWidget(line);
+    sideLayout->addSpacing(4);
+    sideLayout->addWidget(m_addButton);
+    sideLayout->addWidget(m_settingsButton);
+
+    m_hero = new HeroWidget(this);
+    m_accountButton = new PixelButton(QColor(0x17, 0x12, 0x0f, 0xd9), m_hero);
+    m_accountButton->setIconSize({ 32, 32 });
+
+    m_strap = new StrapWidget(this);
+    m_playButton = new PlayButton(m_strap);
+
+    auto* top = new QHBoxLayout;
+    top->setSpacing(0);
+    top->addWidget(side);
+    top->addWidget(m_hero, 1);
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addLayout(top, 1);
+    layout->addWidget(m_strap);
+
+    connect(m_addButton, &QPushButton::clicked, this, &PrettyView::addInstanceClicked);
+    connect(m_settingsButton, &QPushButton::clicked, this, &PrettyView::settingsClicked);
+    connect(m_playButton, &QPushButton::clicked, this, [this] {
+        if (m_running)
+            emit stopClicked();
+        else
+            emit playClicked();
+    });
+    connect(m_accountButton, &QPushButton::clicked, this,
+            [this] { emit accountClicked(m_accountButton->mapToGlobal(QPoint(0, m_accountButton->height() + 2))); });
+
+    connect(m_list, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
+        const auto index = indexOf(item);
+        if (index.isValid())
+            m_selection->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
+    });
+    connect(m_list, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
+        if (!indexOf(item).isValid())
+            toggleGroup(item);
+    });
+    connect(m_list, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* item) {
+        const auto index = indexOf(item);
+        if (index.isValid())
+            emit instanceActivated(index);
+    });
+    connect(m_list, &QWidget::customContextMenuRequested, this, &PrettyView::showListMenu);
+    m_hero->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_hero, &QWidget::customContextMenuRequested, this,
+            [this](const QPoint& pos) { emit instanceMenuRequested(m_hero->mapToGlobal(pos)); });
+
+    connect(m_selection, &QItemSelectionModel::currentChanged, this, &PrettyView::markCurrent);
+    m_rebuildTimer.setSingleShot(true);
+    m_rebuildTimer.setInterval(0);
+    connect(&m_rebuildTimer, &QTimer::timeout, this, &PrettyView::rebuildList);
+    const auto scheduleRebuild = [this] { m_rebuildTimer.start(); };
+    connect(m_model, &QAbstractItemModel::modelReset, this, scheduleRebuild);
+    connect(m_model, &QAbstractItemModel::rowsInserted, this, scheduleRebuild);
+    connect(m_model, &QAbstractItemModel::rowsRemoved, this, scheduleRebuild);
+    connect(m_model, &QAbstractItemModel::layoutChanged, this, scheduleRebuild);
+    connect(m_model, &QAbstractItemModel::dataChanged, this, scheduleRebuild);
+
+    retranslate();
+    rebuildList();
+    setInstance(nullptr);
+}
+
+QWidget* PrettyView::listWidget() const
+{
+    return m_list;
+}
+
+QModelIndex PrettyView::indexOf(const QListWidgetItem* item) const
+{
+    const QString id = item ? item->data(IdRole).toString() : QString();
+    if (id.isEmpty())
+        return {};
+    for (int row = 0; row < m_model->rowCount(); row++) {
+        const auto index = m_model->index(row, 0);
+        if (index.data(InstanceList::InstanceIDRole).toString() == id)
+            return index;
+    }
+    return {};
+}
+
+void PrettyView::rebuildList()
+{
+    struct Entry {
+        BaseInstance* instance;
+        QModelIndex index;
+    };
+    struct Group {
+        QString name;
+        qint64 lastLaunch = 0;
+        QList<Entry> entries;
+    };
+    QList<Group> groups;
+    for (int row = 0; row < m_model->rowCount(); row++) {
+        const auto index = m_model->index(row, 0);
+        auto* instance = APPLICATION->instances()->getInstanceById(index.data(InstanceList::InstanceIDRole).toString());
+        if (!instance)
+            continue;
+        const QString name = index.data(InstanceList::GroupRole).toString();
+        auto group = std::find_if(groups.begin(), groups.end(), [&name](const Group& g) { return g.name == name; });
+        if (group == groups.end())
+            group = groups.insert(groups.end(), Group{ name });
+        group->entries.append({ instance, index });
+        group->lastLaunch = qMax(group->lastLaunch, instance->lastLaunch());
+    }
+    // instances without a group first, then the group that was played last
+    std::stable_sort(groups.begin(), groups.end(), [](const Group& a, const Group& b) {
+        if (a.name.isEmpty() != b.name.isEmpty())
+            return a.name.isEmpty();
+        return a.lastLaunch > b.lastLaunch;
+    });
+
+    const QSignalBlocker blocker(m_list);
+    const int scroll = m_list->verticalScrollBar()->value();
+    m_list->clear();
+    for (auto& group : groups) {
+        const bool collapsed = !group.name.isEmpty() && APPLICATION->instances()->isGroupCollapsed(group.name);
+        if (!group.name.isEmpty()) {
+            auto* header = new QListWidgetItem(group.name, m_list);
+            header->setFlags(Qt::ItemIsEnabled);
+            header->setData(GroupNameRole, group.name);
+            header->setData(CollapsedRole, collapsed);
+            header->setData(CountRole, QString::number(group.entries.size()));
+        }
+        std::stable_sort(group.entries.begin(), group.entries.end(),
+                         [](const Entry& a, const Entry& b) { return a.instance->lastLaunch() > b.instance->lastLaunch(); });
+        for (const auto& entry : group.entries) {
+            auto* item = new QListWidgetItem(entry.instance->name(), m_list);
+            item->setData(IdRole, entry.instance->id());
+            item->setData(GroupNameRole, group.name);
+            item->setData(VersionRole, versionText(entry.instance));
+            item->setIcon(entry.index.data(Qt::DecorationRole).value<QIcon>());
+            item->setToolTip(entry.instance->name());
+            item->setHidden(collapsed);
+        }
+    }
+    markCurrent();
+    m_list->verticalScrollBar()->setValue(scroll);
+}
+
+void PrettyView::markCurrent()
+{
+    const QSignalBlocker blocker(m_list);
+    const QString id = m_selection->currentIndex().data(InstanceList::InstanceIDRole).toString();
+    QListWidgetItem* header = nullptr;
+    for (int row = 0; row < m_list->count(); row++) {
+        auto* item = m_list->item(row);
+        const QString itemId = item->data(IdRole).toString();
+        if (itemId.isEmpty()) {
+            header = item;
+            item->setData(MarkedRole, false);
+            continue;
+        }
+        const bool current = itemId == id;
+        item->setData(MarkedRole, current);
+        if (!current)
+            continue;
+        if (item->isHidden()) {
+            if (header)
+                header->setData(MarkedRole, true);
+        } else {
+            m_list->setCurrentItem(item);
+        }
+    }
+    m_list->viewport()->update();
+}
+
+void PrettyView::toggleGroup(QListWidgetItem* header)
+{
+    const QString group = header->data(GroupNameRole).toString();
+    emit groupStateChanged(group, !header->data(CollapsedRole).toBool());
+    rebuildList();
+    for (int row = 0; row < m_list->count(); row++) {
+        auto* item = m_list->item(row);
+        if (item->data(IdRole).toString().isEmpty() && item->data(GroupNameRole).toString() == group) {
+            m_list->setCurrentItem(item);
+            break;
+        }
+    }
+}
+
+void PrettyView::showListMenu(const QPoint& pos)
+{
+    const QPoint globalPos = m_list->viewport()->mapToGlobal(pos);
+    auto* item = m_list->itemAt(pos);
+    const auto index = indexOf(item);
+    if (index.isValid()) {
+        m_selection->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
+        emit instanceMenuRequested(globalPos);
+    } else {
+        emit groupMenuRequested(globalPos, item ? item->data(GroupNameRole).toString() : QString());
+    }
+}
+
+void PrettyView::setInstance(BaseInstance* instance)
+{
+    m_running = instance && instance->isRunning();
+    m_playButton->setEnabled(instance && (m_running || instance->canLaunch()));
+    m_playButton->setStop(m_running);
+    m_playButton->setText(m_running ? tr("Stop") : tr("Play"));
+
+    if (!instance) {
+        m_hero->setTexts(tr("No instance selected"),
+                         m_model->rowCount() == 0 ? tr("Press \"Add instance\" to start.") : tr("Choose an instance on the left."));
+        m_strap->setStats({}, {}, {}, {});
+        return;
+    }
+
+    const QString version = versionText(instance);
+    m_hero->setTexts(instance->name(), version.isEmpty() ? QString() : "Minecraft " + version);
+
+    QString last = tr("never");
+    if (instance->lastLaunch() > 0) {
+        const QDate date = QDateTime::fromMSecsSinceEpoch(instance->lastLaunch()).date();
+        const QDate today = QDate::currentDate();
+        if (date == today)
+            last = tr("today");
+        else if (date == today.addDays(-1))
+            last = tr("yesterday");
+        else
+            last = QLocale().toString(date, date.year() == today.year() ? "d MMMM" : "d MMMM yyyy");
+    }
+    const bool noDays = APPLICATION->settings()->get("ShowGameTimeWithoutDays").toBool();
+    m_strap->setStats(tr("Last played"), last, tr("Time played"), Time::prettifyDuration(instance->totalTimePlayed(), noDays));
+}
+
+void PrettyView::setAccount(const QString& name, const QString& type, const QIcon& face)
+{
+    m_accountButton->setText(name);
+    m_accountButton->setSubtitle(type);
+    m_accountButton->setIcon(face);
+    m_accountButton->updateGeometry();
+    resizeEvent(nullptr);
+    m_accountButton->update();
+}
+
+void PrettyView::retranslate()
+{
+    m_addButton->setText(tr("Add instance"));
+    m_settingsButton->setText(tr("Settings"));
+}
+
+void PrettyView::changeEvent(QEvent* event)
+{
+    if (event->type() == QEvent::LanguageChange)
+        retranslate();
+    QWidget::changeEvent(event);
+}
+
+void PrettyView::resizeEvent(QResizeEvent* event)
+{
+    if (event)
+        QWidget::resizeEvent(event);
+    layout()->activate();
+    const QSize size = m_accountButton->sizeHint().boundedTo({ m_hero->width() - 32, 100 });
+    m_accountButton->setGeometry(m_hero->width() - size.width() - 16, 14, size.width(), size.height());
+    m_playButton->move((m_strap->width() - m_playButton->width()) / 2, 3);
+}
+
+bool PrettyView::eventFilter(QObject* object, QEvent* event)
+{
+    if (object == m_list && event->type() == QEvent::KeyPress) {
+        const int key = static_cast<QKeyEvent*>(event)->key();
+        auto* item = m_list->currentItem();
+        if (item && (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space)) {
+            const auto index = indexOf(item);
+            if (!index.isValid())
+                toggleGroup(item);
+            else if (key != Qt::Key_Space)
+                emit instanceActivated(index);
+            return true;
+        }
+    }
+    return QWidget::eventFilter(object, event);
+}
+
+void PrettyView::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (event->mimeData()->hasUrls())
+        event->acceptProposedAction();
+}
+
+void PrettyView::dropEvent(QDropEvent* event)
+{
+    if (event->mimeData()->hasUrls()) {
+        event->acceptProposedAction();
+        emit droppedURLs(event->mimeData()->urls());
+    }
+}

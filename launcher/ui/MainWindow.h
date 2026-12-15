@@ -61,6 +61,7 @@ class InstanceView;
 class KonamiCode;
 class InstanceTask;
 class LabeledToolButton;
+class PrettyView;
 
 namespace Ui {
 class MainWindow;
@@ -81,6 +82,9 @@ class MainWindow : public QMainWindow {
     void updatesAllowedChanged(bool allowed);
 
     void processURLs(QList<QUrl> urls);
+
+    /// Switches between the instance grid and the pretty view. Call it after restoreState().
+    void applyViewMode();
    signals:
     void isClosing();
 
@@ -221,6 +225,13 @@ class MainWindow : public QMainWindow {
    private:
     void retranslateUi();
 
+    void createPrettyView();
+    void updatePrettyView();
+    /// state of the toolbars of the simple view, also while they are hidden by the pretty view
+    QByteArray toolbarState() const;
+    void execContextMenu(const QPoint& globalPos, bool onInstance, const QString& group);
+    void instanceRenamed(const QString& before, const QString& after);
+
     void addInstance(const QString& url = QString(), const QMap<QString, QString>& extra_info = {});
     void activateInstance(BaseInstance* instance);
     void setCatBackground(bool enabled);
@@ -237,6 +248,9 @@ class MainWindow : public QMainWindow {
     // these are managed by Qt's memory management model!
     InstanceView* view = nullptr;
     InstanceProxyModel* proxymodel = nullptr;
+    PrettyView* m_prettyView = nullptr;
+    bool m_prettyMode = false;
+    QByteArray m_simpleViewState;
     QToolButton* newsLabel = nullptr;
     QLabel* m_statusLeft = nullptr;
     QLabel* m_statusCenter = nullptr;

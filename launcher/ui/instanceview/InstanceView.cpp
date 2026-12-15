@@ -176,6 +176,15 @@ void InstanceView::updateScrollbar()
     verticalScrollBar()->setValue(qMin(previousScroll, verticalScrollBar()->maximum()));
 }
 
+void InstanceView::reloadGroupStates()
+{
+    if (!m_fVisibility)
+        return;
+    for (auto* group : m_groups)
+        group->collapsed = m_fVisibility(group->text);
+    updateGeometries();
+}
+
 void InstanceView::updateGeometries()
 {
     m_geometryCache.clear();

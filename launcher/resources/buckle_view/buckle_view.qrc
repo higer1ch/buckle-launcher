@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/buckle_view">
+        <file>BucklePixel.ttf</file>
+        <file>belt.png</file>
+        <file>leather.png</file>
+        <file>play.png</file>
+        <file>play-hover.png</file>
+        <file>stop.png</file>
+        <file>strap.png</file>
+    </qresource>
+</RCC>

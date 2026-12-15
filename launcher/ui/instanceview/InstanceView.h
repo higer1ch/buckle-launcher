@@ -79,6 +79,8 @@ class InstanceView : public QAbstractItemView {
 
     int spacing() const { return m_spacing; };
     void setPaintCat(bool visible);
+    /// reads again which groups are collapsed
+    void reloadGroupStates();
 
    public slots:
     virtual void updateGeometries() override;

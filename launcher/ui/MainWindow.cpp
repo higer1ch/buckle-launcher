@@ -135,6 +135,8 @@
 
 #include "MMCTime.h"
 
+#include "ui/prettyview/PrettyView.h"
+
 namespace {
 QString profileInUseFilter(const QString& profile, bool used)
 {
@@ -305,20 +307,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // do not show ugly blue border on the mac
         view->setAttribute(Qt::WA_MacShowFocusRect, false);
         connect(delegate, &ListViewDelegate::textChanged, this, [this](QString before, QString after) {
-            if (auto newRoot = askToUpdateInstanceDirName(m_selectedInstance, before, after, this); !newRoot.isEmpty()) {
-                auto oldID = m_selectedInstance->id();
-                auto newID = QFileInfo(newRoot).fileName();
-                QString origGroup(APPLICATION->instances()->getInstanceGroup(oldID));
-                bool syncGroup = origGroup != GroupId() && oldID != newID;
-                if (syncGroup)
-                    APPLICATION->instances()->setInstanceGroup(oldID, GroupId());
-
-                refreshInstances();
-                setSelectedInstanceById(newID);
-
-                if (syncGroup)
-                    APPLICATION->instances()->setInstanceGroup(newID, origGroup);
-            }
+            instanceRenamed(before, after);
         });
 
         view->installEventFilter(this);
@@ -486,12 +475,15 @@ void MainWindow::retranslateUi()
         if (action->toolTip().contains("%1"))
             action->setToolTip(action->toolTip().arg(BuildConfig.LAUNCHER_DISPLAYNAME));
     }
+    updatePrettyView();
 }
 
 MainWindow::~MainWindow() {}
 
 QMenu* MainWindow::createPopupMenu()
 {
+    if (m_prettyMode)
+        return nullptr;
     QMenu* filteredMenu = QMainWindow::createPopupMenu();
     filteredMenu->removeAction(ui->mainToolBar->toggleViewAction());
 
@@ -538,12 +530,17 @@ void MainWindow::konamiTriggered()
 
 void MainWindow::showInstanceContextMenu(const QPoint& pos)
 {
+    const bool onInstance = view->indexAt(pos).isValid();
+    execContextMenu(view->mapToGlobal(pos), onInstance, onInstance ? QString() : view->groupNameAt(pos));
+}
+
+void MainWindow::execContextMenu(const QPoint& globalPos, bool onInstance, const QString& group)
+{
     QList<QAction*> actions;
 
     QAction* actionSep = new QAction("", this);
     actionSep->setSeparator(true);
 
-    bool onInstance = view->indexAt(pos).isValid();
     if (onInstance) {
         // reuse the file menu actions
         actions = ui->fileMenu->actions();
@@ -562,8 +559,6 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
         actionVoid->setEnabled(false);
         actions.prepend(actionVoid);
     } else {
-        auto group = view->groupNameAt(pos);
-
         QAction* actionVoid = new QAction(group.isNull() ? BuildConfig.LAUNCHER_DISPLAYNAME : group, this);
         actionVoid->setEnabled(false);
 
@@ -588,6 +583,11 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
             QAction* actionRenameGroup = new QAction(tr("&Rename group"), this);
             connect(actionRenameGroup, &QAction::triggered, this, [this, group] { renameGroup(group); });
             actions.append(actionRenameGroup);
+        } else if (m_prettyMode) {
+            // there are no toolbars in this view
+            QAction* separator = new QAction(this);
+            separator->setSeparator(true);
+            actions.append({ separator, ui->foldersMenu->menuAction(), ui->helpMenu->menuAction() });
         }
     }
     QMenu myMenu;
@@ -596,14 +596,136 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
     if (onInstance)
         myMenu.setEnabled(m_selectedInstance->canLaunch());
     */
-    myMenu.exec(view->mapToGlobal(pos));
+    myMenu.exec(globalPos);
+}
+
+void MainWindow::instanceRenamed(const QString& before, const QString& after)
+{
+    if (auto newRoot = askToUpdateInstanceDirName(m_selectedInstance, before, after, this); !newRoot.isEmpty()) {
+        auto oldID = m_selectedInstance->id();
+        auto newID = QFileInfo(newRoot).fileName();
+        QString origGroup(APPLICATION->instances()->getInstanceGroup(oldID));
+        bool syncGroup = origGroup != GroupId() && oldID != newID;
+        if (syncGroup)
+            APPLICATION->instances()->setInstanceGroup(oldID, GroupId());
+
+        refreshInstances();
+        setSelectedInstanceById(newID);
+
+        if (syncGroup)
+            APPLICATION->instances()->setInstanceGroup(newID, origGroup);
+    }
+}
+
+void MainWindow::createPrettyView()
+{
+    m_prettyView = new PrettyView(proxymodel, view->selectionModel(), ui->centralWidget);
+    m_prettyView->hide();
+    ui->horizontalLayout->addWidget(m_prettyView);
+
+    // shortcuts only work while the widget of their action is visible, and the toolbars are not
+    for (auto* menu : { ui->fileMenu, ui->editMenu, ui->helpMenu }) {
+        for (auto* action : menu->actions()) {
+            if (!action->isSeparator() && !action->menu())
+                m_prettyView->addAction(action);
+        }
+    }
+    m_prettyView->listWidget()->installEventFilter(this);
+
+    connect(m_prettyView, &PrettyView::addInstanceClicked, ui->actionAddInstance, &QAction::trigger);
+    connect(m_prettyView, &PrettyView::settingsClicked, ui->actionSettings, &QAction::trigger);
+    connect(m_prettyView, &PrettyView::playClicked, ui->actionLaunchInstance, &QAction::trigger);
+    connect(m_prettyView, &PrettyView::stopClicked, ui->actionKillInstance, &QAction::trigger);
+    connect(m_prettyView, &PrettyView::accountClicked, this, [this](QPoint pos) { ui->actionAccountsButton->menu()->popup(pos); });
+    connect(m_prettyView, &PrettyView::instanceActivated, this, &MainWindow::instanceActivated);
+    connect(m_prettyView, &PrettyView::instanceMenuRequested, this, [this](QPoint pos) {
+        if (m_selectedInstance)
+            execContextMenu(pos, true, {});
+    });
+    connect(m_prettyView, &PrettyView::groupMenuRequested, this,
+            [this](QPoint pos, const QString& group) { execContextMenu(pos, false, group); });
+    connect(m_prettyView, &PrettyView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
+    connect(m_prettyView, &PrettyView::droppedURLs, this, &MainWindow::processURLs, Qt::QueuedConnection);
+}
+
+void MainWindow::updatePrettyView()
+{
+    if (!m_prettyView)
+        return;
+    m_prettyView->setInstance(m_selectedInstance);
+
+    const auto account = APPLICATION->accounts()->defaultAccount();
+    if (!account || account->profileName().isEmpty()) {
+        m_prettyView->setAccount(tr("Accounts"), {}, QIcon(":/icons/buckle/24x24/noaccount.png"));
+        return;
+    }
+    QString type;
+    switch (account->accountType()) {
+        case AccountType::MSA:
+            type = "Microsoft";
+            break;
+        case AccountType::Ely:
+            type = "Ely.by";
+            break;
+        case AccountType::Offline:
+            type = tr("Offline");
+            break;
+    }
+    if (account->displayName().startsWith(u'⚠'))
+        type = "⚠ " + type;
+    const auto face = account->getFace();
+    m_prettyView->setAccount(account->profileName(), type, face.isNull() ? QIcon(":/icons/buckle/24x24/noaccount.png") : QIcon(face));
+}
+
+QByteArray MainWindow::toolbarState() const
+{
+    return m_prettyMode ? m_simpleViewState : saveState();
+}
+
+void MainWindow::applyViewMode()
+{
+    const bool pretty = APPLICATION->settings()->get("PrettyMainWindow").toBool();
+    if (pretty == m_prettyMode)
+        return;
+
+    if (pretty) {
+        m_simpleViewState = saveState();
+        m_prettyMode = true;
+        if (!m_prettyView)
+            createPrettyView();
+        updatePrettyView();
+        for (auto* toolBar : { static_cast<QToolBar*>(ui->mainToolBar), static_cast<QToolBar*>(ui->instanceToolBar),
+                               static_cast<QToolBar*>(ui->newsToolBar) })
+            toolBar->hide();
+        ui->menuBar->hide();
+        // all about toolbars
+        ui->viewMenu->menuAction()->setVisible(false);
+        statusBar()->hide();
+        view->hide();
+        m_prettyView->show();
+        m_prettyView->listWidget()->setFocus();
+        if (!isVisible() && APPLICATION->settings()->get("MainWindowGeometry").toString().isEmpty())
+            resize(1120, 710);
+    } else {
+        m_prettyMode = false;
+        m_prettyView->hide();
+        ui->viewMenu->menuAction()->setVisible(true);
+        view->reloadGroupStates();
+        view->show();
+        restoreState(m_simpleViewState);
+        statusBar()->setVisible(APPLICATION->settings()->get("StatusBarVisible").toBool());
+        updateMainToolBar();
+        view->setFocus();
+    }
 }
 
 void MainWindow::updateMainToolBar()
 {
+    ui->actionCAT->setVisible(APPLICATION->settings()->get("CatButtonVisible").toBool());
+    if (m_prettyMode)
+        return;
     ui->menuBar->setVisible(APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
     ui->mainToolBar->setVisible(ui->menuBar->isNativeMenuBar() || !APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
-    ui->actionCAT->setVisible(APPLICATION->settings()->get("CatButtonVisible").toBool());
 }
 
 void MainWindow::updateLaunchButton()
@@ -763,6 +885,7 @@ void MainWindow::changeActiveAccount()
 void MainWindow::defaultAccountChanged()
 {
     repopulateAccountsMenu();
+    updatePrettyView();
 
     MinecraftAccountPtr account = APPLICATION->accounts()->defaultAccount();
 
@@ -786,7 +909,7 @@ void MainWindow::defaultAccountChanged()
 
 bool MainWindow::eventFilter(QObject* obj, QEvent* ev)
 {
-    if (obj == view) {
+    if (obj == view || (m_prettyView && obj == m_prettyView->listWidget())) {
         if (ev->type() == QEvent::KeyPress) {
             secretEventFilter->input(ev);
             QKeyEvent* keyEvent = static_cast<QKeyEvent*>(ev);
@@ -1384,9 +1507,11 @@ void MainWindow::globalSettingsClosed()
     updateLaunchButton();
     updateThemeMenu();
     updateStatusCenter();
+    applyViewMode();
+    updatePrettyView();
     // This needs to be done to prevent UI elements disappearing in the event the config is changed
     // but Prism Launcher exits abnormally, causing the window state to never be saved:
-    APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
+    APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(toolbarState().toBase64()));
     update();
 }
 
@@ -1575,8 +1700,23 @@ void MainWindow::on_actionExportInstanceFlamePack_triggered()
 
 void MainWindow::on_actionRenameInstance_triggered()
 {
-    if (m_selectedInstance) {
+    if (!m_selectedInstance)
+        return;
+    if (!m_prettyMode) {
         view->edit(view->currentIndex());
+        return;
+    }
+    const QString before = m_selectedInstance->name();
+    bool ok = false;
+    QString after = QInputDialog::getText(this, tr("Rename instance"), tr("Enter a new name."), QLineEdit::Normal, before, &ok).simplified();
+    after.truncate(128);
+    if (ok && !after.isEmpty() && after != before && m_selectedInstance && m_selectedInstance->name() == before) {
+        // the same order as in ListViewDelegate::setModelData()
+        instanceRenamed(before, after);
+        // renaming the folder reloads the instance, so look at the selection again
+        const auto index = view->currentIndex();
+        if (index.data().toString() == before)
+            proxymodel->setData(index, after);
     }
 }
 
@@ -1591,7 +1731,7 @@ void MainWindow::on_actionViewSelectedInstFolder_triggered()
 void MainWindow::closeEvent(QCloseEvent* event)
 {
     // Save the window state and geometry.
-    APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
+    APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(toolbarState().toBase64()));
     APPLICATION->settings()->set("MainWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
     instanceToolbarSetting->set(QString::fromUtf8(ui->instanceToolBar->getVisibilityState().toBase64()));
     event->accept();
@@ -1692,6 +1832,7 @@ void MainWindow::instanceChanged(const QModelIndex& current, [[maybe_unused]] co
         updateLaunchButton();
 
         APPLICATION->settings()->set("SelectedInstance", m_selectedInstance->id());
+        updatePrettyView();
 
         connect(m_selectedInstance, &BaseInstance::runningStatusChanged, this, &MainWindow::refreshCurrentInstance);
         connect(m_selectedInstance, &BaseInstance::profilerChanged, this, &MainWindow::refreshCurrentInstance);
@@ -1728,6 +1869,7 @@ void MainWindow::selectionBad()
     updateLaunchButton();
     renameButton->setText(tr("Rename Instance"));
     updateInstanceToolIcon("grass");
+    updatePrettyView();
 
     // ...and then see if we can enable the previously selected instance
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());

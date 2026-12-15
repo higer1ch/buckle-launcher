@@ -1190,6 +1190,10 @@ SET(LAUNCHER_SOURCES
     ui/widgets/JavaSettingsWidget.h
     ui/widgets/JavaSettingsWidget.cpp
 
+    # GUI - pretty view of the main window
+    ui/prettyview/PrettyView.cpp
+    ui/prettyview/PrettyView.h
+
     # GUI - instance group view
     ui/instanceview/InstanceProxyModel.cpp
     ui/instanceview/InstanceProxyModel.h
@@ -1251,6 +1255,7 @@ qt_add_resources(LAUNCHER_RESOURCES
     resources/flat/flat.qrc
     resources/flat_white/flat_white.qrc
     resources/buckle_icons/buckle_icons.qrc
+    resources/buckle_view/buckle_view.qrc
     resources/documents/documents.qrc
     resources/shaders/shaders.qrc
     resources/translations/translations.qrc

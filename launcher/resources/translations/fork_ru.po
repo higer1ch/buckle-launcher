@@ -170,3 +170,71 @@ msgstr "OptiFine или другое дополнение этой сборки 
 msgctxt "TLauncherImport::ImportTLauncherPage"
 msgid "No versions found in %1"
 msgstr "В папке %1 сборок не найдено"
+
+msgctxt "PrettyView"
+msgid "Add instance"
+msgstr "Добавить сборку"
+
+msgctxt "PrettyView"
+msgid "Settings"
+msgstr "Параметры"
+
+msgctxt "PrettyView"
+msgid "Play"
+msgstr "Играть"
+
+msgctxt "PrettyView"
+msgid "Stop"
+msgstr "Стоп"
+
+msgctxt "PrettyView"
+msgid "No instance selected"
+msgstr "Сборка не выбрана"
+
+msgctxt "PrettyView"
+msgid "Press \"Add instance\" to start."
+msgstr "Нажмите «Добавить сборку», чтобы начать."
+
+msgctxt "PrettyView"
+msgid "Choose an instance on the left."
+msgstr "Выберите сборку слева."
+
+msgctxt "PrettyView"
+msgid "Last played"
+msgstr "Последняя игра"
+
+msgctxt "PrettyView"
+msgid "Time played"
+msgstr "Всего в игре"
+
+msgctxt "PrettyView"
+msgid "today"
+msgstr "сегодня"
+
+msgctxt "PrettyView"
+msgid "yesterday"
+msgstr "вчера"
+
+msgctxt "PrettyView"
+msgid "never"
+msgstr "ещё не было"
+
+msgctxt "MainWindow"
+msgid "Offline"
+msgstr "Автономный"
+
+msgctxt "MainWindow"
+msgid "Rename instance"
+msgstr "Переименование"
+
+msgctxt "MainWindow"
+msgid "Enter a new name."
+msgstr "Введите новое название."
+
+msgctxt "AppearanceWidget"
+msgid "&Pretty main window"
+msgstr "&Красивый вид главного окна"
+
+msgctxt "AppearanceWidget"
+msgid "Replaces the toolbars with a leather belt and a big play button. Instances, groups and accounts stay the same."
+msgstr "Вместо панелей — кожаный ремень и большая кнопка «Играть». Сборки, группы и аккаунты те же."

@@ -170,3 +170,71 @@ msgstr "OptiFine або інше доповнення цієї збірки ск
 msgctxt "TLauncherImport::ImportTLauncherPage"
 msgid "No versions found in %1"
 msgstr "У папці %1 збірок не знайдено"
+
+msgctxt "PrettyView"
+msgid "Add instance"
+msgstr "Додати збірку"
+
+msgctxt "PrettyView"
+msgid "Settings"
+msgstr "Параметри"
+
+msgctxt "PrettyView"
+msgid "Play"
+msgstr "Грати"
+
+msgctxt "PrettyView"
+msgid "Stop"
+msgstr "Стоп"
+
+msgctxt "PrettyView"
+msgid "No instance selected"
+msgstr "Збірку не вибрано"
+
+msgctxt "PrettyView"
+msgid "Press \"Add instance\" to start."
+msgstr "Натисніть «Додати збірку», щоб почати."
+
+msgctxt "PrettyView"
+msgid "Choose an instance on the left."
+msgstr "Виберіть збірку ліворуч."
+
+msgctxt "PrettyView"
+msgid "Last played"
+msgstr "Остання гра"
+
+msgctxt "PrettyView"
+msgid "Time played"
+msgstr "Усього в грі"
+
+msgctxt "PrettyView"
+msgid "today"
+msgstr "сьогодні"
+
+msgctxt "PrettyView"
+msgid "yesterday"
+msgstr "вчора"
+
+msgctxt "PrettyView"
+msgid "never"
+msgstr "ще не було"
+
+msgctxt "MainWindow"
+msgid "Offline"
+msgstr "Автономний"
+
+msgctxt "MainWindow"
+msgid "Rename instance"
+msgstr "Перейменування"
+
+msgctxt "MainWindow"
+msgid "Enter a new name."
+msgstr "Введіть нову назву."
+
+msgctxt "AppearanceWidget"
+msgid "&Pretty main window"
+msgstr "&Гарний вигляд головного вікна"
+
+msgctxt "AppearanceWidget"
+msgid "Replaces the toolbars with a leather belt and a big play button. Instances, groups and accounts stay the same."
+msgstr "Замість панелей — шкіряний ремінь і велика кнопка «Грати». Збірки, групи та облікові записи ті самі."
