@@ -1250,6 +1250,7 @@ qt_add_resources(LAUNCHER_RESOURCES
     resources/iOS/iOS.qrc
     resources/flat/flat.qrc
     resources/flat_white/flat_white.qrc
+    resources/buckle_icons/buckle_icons.qrc
     resources/documents/documents.qrc
     resources/shaders/shaders.qrc
     resources/translations/translations.qrc

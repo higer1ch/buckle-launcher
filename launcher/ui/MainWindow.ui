@@ -350,7 +350,7 @@
   </action>
   <action name="actionKillInstance">
    <property name="icon">
-    <iconset theme="status-bad"/>
+    <iconset theme="status-bad-stop"/>
    </property>
    <property name="text">
     <string>&amp;Kill</string>
@@ -397,7 +397,7 @@
   </action>
   <action name="actionEditInstance">
    <property name="icon">
-    <iconset theme="settings"/>
+    <iconset theme="settings-edit"/>
    </property>
    <property name="text">
     <string>&amp;Edit...</string>

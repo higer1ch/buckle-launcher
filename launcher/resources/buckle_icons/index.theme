@@ -1,0 +1,19 @@
+[Icon Theme]
+Name=Buckle
+Comment=Pixel leather and metal icons
+Inherits=flat
+Directories=24x24,48x48,scalable
+
+[24x24]
+Size=24
+Type=Fixed
+
+[48x48]
+Size=48
+Type=Fixed
+
+[scalable]
+Size=48
+Type=Scalable
+MinSize=16
+MaxSize=256
