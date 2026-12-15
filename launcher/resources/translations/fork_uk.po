@@ -219,6 +219,50 @@ msgctxt "PrettyView"
 msgid "never"
 msgstr "ще не було"
 
+msgctxt "PrettyView"
+msgid "Mods"
+msgstr "Моди"
+
+msgctxt "PrettyView"
+msgid "Worlds"
+msgstr "Світи"
+
+msgctxt "PrettyView"
+msgid "Screenshots"
+msgstr "Знімки"
+
+msgctxt "PrettyView"
+msgid "Setup"
+msgstr "Налаштування"
+
+msgctxt "PrettyView"
+msgid "Folder"
+msgstr "Папка"
+
+msgctxt "MainWindow"
+msgid "Background"
+msgstr "Тло"
+
+msgctxt "MainWindow"
+msgid "Latest screenshot"
+msgstr "Останній знімок екрана"
+
+msgctxt "MainWindow"
+msgid "Choose a picture..."
+msgstr "Вибрати картинку..."
+
+msgctxt "MainWindow"
+msgid "Choose a picture"
+msgstr "Вибір картинки"
+
+msgctxt "MainWindow"
+msgid "Pictures"
+msgstr "Картинки"
+
+msgctxt "MainWindow"
+msgid "Plain leather"
+msgstr "Просто шкіра"
+
 msgctxt "MainWindow"
 msgid "Offline"
 msgstr "Автономний"

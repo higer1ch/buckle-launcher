@@ -230,6 +230,7 @@ class MainWindow : public QMainWindow {
     /// state of the toolbars of the simple view, also while they are hidden by the pretty view
     QByteArray toolbarState() const;
     void execContextMenu(const QPoint& globalPos, bool onInstance, const QString& group);
+    void addBackgroundActions(QMenu* menu);
     void instanceRenamed(const QString& before, const QString& after);
 
     void addInstance(const QString& url = QString(), const QMap<QString, QString>& extra_info = {});

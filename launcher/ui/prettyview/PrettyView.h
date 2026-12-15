@@ -31,6 +31,7 @@ class QListWidgetItem;
 class PixelButton;
 class PlayButton;
 class HeroWidget;
+class TabButton;
 class StrapWidget;
 
 /**
@@ -49,11 +50,18 @@ class PrettyView : public QWidget {
     /// The widget that gets the keyboard focus
     QWidget* listWidget() const;
 
+    /// Setting of the instance: empty - the latest screenshot, "leather" - no picture, or a file (relative to the game folder)
+    static const QString BACKGROUND_SETTING;
+    static const QString LEATHER_BACKGROUND;
+
    signals:
     void addInstanceClicked();
     void settingsClicked();
     void playClicked();
     void stopClicked();
+    /// a page of the instance window
+    void pageRequested(QString pageId);
+    void folderClicked();
     void accountClicked(QPoint globalPos);
     void instanceActivated(QModelIndex index);
     void instanceMenuRequested(QPoint globalPos);
@@ -81,6 +89,7 @@ class PrettyView : public QWidget {
     QItemSelectionModel* m_selection;
     QTimer m_rebuildTimer;
     bool m_running = false;
+    QString m_instanceId;
 
     QListWidget* m_list;
     PixelButton* m_addButton;
@@ -89,4 +98,9 @@ class PrettyView : public QWidget {
     HeroWidget* m_hero;
     StrapWidget* m_strap;
     PlayButton* m_playButton;
+    TabButton* m_mods;
+    TabButton* m_worlds;
+    TabButton* m_screenshots;
+    TabButton* m_instanceSettings;
+    TabButton* m_folder;
 };

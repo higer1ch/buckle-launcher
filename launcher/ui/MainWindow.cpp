@@ -592,11 +592,45 @@ void MainWindow::execContextMenu(const QPoint& globalPos, bool onInstance, const
     }
     QMenu myMenu;
     myMenu.addActions(actions);
+    if (m_prettyMode && onInstance)
+        addBackgroundActions(myMenu.addMenu(tr("Background")));
     /*
     if (onInstance)
         myMenu.setEnabled(m_selectedInstance->canLaunch());
     */
     myMenu.exec(globalPos);
+}
+
+void MainWindow::addBackgroundActions(QMenu* menu)
+{
+    const QString id = m_selectedInstance->id();
+    const QString current = m_selectedInstance->settings()->getOrRegisterSetting(PrettyView::BACKGROUND_SETTING, "")->get().toString();
+    const auto setBackground = [this, id](const QString& value) {
+        if (auto* instance = APPLICATION->instances()->getInstanceById(id)) {
+            instance->settings()->set(PrettyView::BACKGROUND_SETTING, value);
+            updatePrettyView();
+        }
+    };
+
+    auto* latest = menu->addAction(tr("Latest screenshot"), this, [setBackground] { setBackground({}); });
+    auto* custom = menu->addAction(tr("Choose a picture..."), this, [this, id, setBackground] {
+        const auto* instance = APPLICATION->instances()->getInstanceById(id);
+        if (!instance)
+            return;
+        const QDir game(instance->gameRoot());
+        const QString folder = game.exists("screenshots") ? game.filePath("screenshots") : game.path();
+        const QString file = QFileDialog::getOpenFileName(this, tr("Choose a picture"), folder, tr("Pictures") + " (*.png *.jpg *.jpeg)");
+        if (file.isEmpty())
+            return;
+        // relative, so it still works when the instance is moved or copied
+        const QString relative = game.relativeFilePath(file);
+        setBackground(relative.startsWith("..") ? file : relative);
+    });
+    auto* leather = menu->addAction(tr("Plain leather"), this, [setBackground] { setBackground(PrettyView::LEATHER_BACKGROUND); });
+
+    auto* marked = current.isEmpty() ? latest : current == PrettyView::LEATHER_BACKGROUND ? leather : custom;
+    marked->setCheckable(true);
+    marked->setChecked(true);
 }
 
 void MainWindow::instanceRenamed(const QString& before, const QString& after)
@@ -636,6 +670,13 @@ void MainWindow::createPrettyView()
     connect(m_prettyView, &PrettyView::settingsClicked, ui->actionSettings, &QAction::trigger);
     connect(m_prettyView, &PrettyView::playClicked, ui->actionLaunchInstance, &QAction::trigger);
     connect(m_prettyView, &PrettyView::stopClicked, ui->actionKillInstance, &QAction::trigger);
+    connect(m_prettyView, &PrettyView::folderClicked, ui->actionViewSelectedInstFolder, &QAction::trigger);
+    connect(m_prettyView, &PrettyView::pageRequested, this, [this](const QString& page) {
+        if (m_selectedInstance && m_selectedInstance->canEdit())
+            APPLICATION->showInstanceWindow(m_selectedInstance, page);
+        else
+            on_actionEditInstance_triggered();  // explains the problem
+    });
     connect(m_prettyView, &PrettyView::accountClicked, this, [this](QPoint pos) { ui->actionAccountsButton->menu()->popup(pos); });
     connect(m_prettyView, &PrettyView::instanceActivated, this, &MainWindow::instanceActivated);
     connect(m_prettyView, &PrettyView::instanceMenuRequested, this, [this](QPoint pos) {

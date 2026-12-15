@@ -19,11 +19,15 @@
 #include "PrettyView.h"
 
 #include <QAbstractItemModel>
+#include <QCache>
 #include <QDateTime>
 #include <QDragEnterEvent>
+#include <QDir>
 #include <QFile>
 #include <QFontDatabase>
+#include <QFutureWatcher>
 #include <QHBoxLayout>
+#include <QImageReader>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -36,6 +40,7 @@
 #include <QScrollBar>
 #include <QStyledItemDelegate>
 #include <QVBoxLayout>
+#include <QtConcurrent>
 
 #include <algorithm>
 
@@ -43,6 +48,7 @@
 #include "FileSystem.h"
 #include "InstanceList.h"
 #include "MMCTime.h"
+#include "settings/Setting.h"
 #include "settings/SettingsObject.h"
 
 namespace {
@@ -136,6 +142,19 @@ QString versionText(BaseInstance* instance)
         }
     }
     return parts.join(", ");
+}
+
+QFileInfoList pictures(const QString& folder)
+{
+    return QDir(folder).entryInfoList({ "*.png", "*.jpg", "*.jpeg" }, QDir::Files, QDir::Time);
+}
+
+int countWorlds(const QString& folder)
+{
+    int count = 0;
+    for (const auto& world : QDir(folder).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot))
+        count += QFileInfo::exists(FS::PathCombine(world.filePath(), "level.dat"));
+    return count;
 }
 
 class ListDelegate : public QStyledItemDelegate {
@@ -304,24 +323,144 @@ class PlayButton : public QPushButton {
     bool m_isStop = false;
 };
 
-class HeroWidget : public QWidget {
+/// A button under the name of the instance: icon, text, number. Without the text when there is not enough room.
+class TabButton : public QPushButton {
    public:
-    explicit HeroWidget(QWidget* parent) : QWidget(parent), m_leather(scaled("leather.png", 4)), m_belt(scaled("belt.png", 12)) {}
-    void setTexts(const QString& title, const QString& subtitle)
+    TabButton(const QString& iconName, QWidget* parent) : QPushButton(parent)
     {
-        m_title = title;
-        m_subtitle = subtitle;
+        setIcon(QIcon(":/icons/buckle/24x24/" + iconName + ".png"));
+        setCursor(Qt::PointingHandCursor);
+        setFont(pixelFont(16));
+        setAttribute(Qt::WA_Hover);
+    }
+    void setCount(int count)
+    {
+        m_count = QString::number(count);
+        setAccessibleDescription(m_count);
         update();
+    }
+    void setCompact(bool compact)
+    {
+        m_compact = compact;
+        setToolTip(compact ? text() : QString());
+    }
+    int neededWidth(bool compact) const
+    {
+        const QFontMetrics metrics(font());
+        int width = 6 + 24 + 10;
+        if (!compact)
+            width += 7 + metrics.horizontalAdvance(text());
+        if (!m_count.isEmpty())
+            width += 7 + metrics.horizontalAdvance(m_count);
+        return width;
     }
 
    protected:
     void paintEvent(QPaintEvent*) override
     {
         QPainter p(this);
-        p.drawTiledPixmap(rect(), m_leather);
-        p.setOpacity(0.35);
-        p.drawPixmap(width() - m_belt.width() - 56, qMin(20, height() - m_belt.height() - 80), m_belt);
-        p.setOpacity(1);
+        const bool hover = underMouse() || isDown();
+        p.fillRect(rect(), hover ? QColor(0x3a, 0x2a, 0x1f) : QColor(0x17, 0x12, 0x0f, 0xe0));
+        p.fillRect(0, height() - 3, width(), 3, hover ? TAN : QColor(Qt::black));
+        const int inner = height() - 3;
+        icon().paint(&p, QRect(6, (inner - 24) / 2, 24, 24));
+        p.setFont(font());
+        int x = 37;
+        if (!m_compact) {
+            const int textWidth = QFontMetrics(font()).horizontalAdvance(text());
+            drawPixelText(p, QRect(x, 0, textWidth + 4, inner), Qt::AlignLeft | Qt::AlignVCenter, text(), CREAM);
+            x += textWidth + 7;
+        }
+        if (!m_count.isEmpty())
+            drawPixelText(p, QRect(x, 0, width() - x, inner), Qt::AlignLeft | Qt::AlignVCenter, m_count, DIM);
+        if (hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange)) {
+            p.setPen(QPen(CREAM, 2));
+            p.drawRect(rect().adjusted(1, 1, -1, -1));
+        }
+    }
+
+   private:
+    QString m_count;
+    bool m_compact = false;
+};
+
+/// The big area with the name of the instance over its screenshot
+class HeroWidget : public QWidget {
+   public:
+    explicit HeroWidget(QWidget* parent) : QWidget(parent), m_leather(scaled("leather.png", 4)), m_belt(scaled("belt.png", 12))
+    {
+        connect(&m_loader, &QFutureWatcher<QImage>::finished, this, [this] {
+            const QImage image = m_loader.result();
+            m_cache.insert(m_loadingKey, new QPixmap(QPixmap::fromImage(image)));
+            if (m_loadingKey == m_wantedKey)
+                showPicture();
+            else
+                load();  // another instance was selected in the meantime
+        });
+    }
+    void setTexts(const QString& title, const QString& subtitle)
+    {
+        m_title = title;
+        m_subtitle = subtitle;
+        update();
+    }
+    void setTabs(const QList<TabButton*>& tabs) { m_tabs = tabs; }
+    void setTabsVisible(bool visible)
+    {
+        for (auto* tab : m_tabs)
+            tab->setVisible(visible);
+        m_tabsVisible = visible;
+        layoutTabs();
+    }
+    /// An empty path means plain leather. The picture is read in another thread, the old one stays until then.
+    void setPicture(const QString& path)
+    {
+        m_wantedPath = path;
+        m_wantedKey = path.isEmpty() ? QString() : path + QFileInfo(path).lastModified().toString(Qt::ISODateWithMs);
+        if (m_wantedKey.isEmpty() || m_cache.contains(m_wantedKey))
+            showPicture();
+        else if (!m_loader.isRunning())
+            load();
+    }
+    void layoutTabs()
+    {
+        int full = 0;
+        for (auto* tab : m_tabs)
+            full += tab->neededWidth(false) + 4;
+        const bool compact = full > width() - 28 - 145;  // the right corner is for the cat
+        int x = 28;
+        for (auto* tab : m_tabs) {
+            tab->setCompact(compact);
+            const int tabWidth = tab->neededWidth(compact);
+            tab->setGeometry(x, height() - 64, tabWidth, 44);
+            x += tabWidth + 4;
+        }
+        update();
+    }
+
+   protected:
+    void resizeEvent(QResizeEvent*) override { layoutTabs(); }
+
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        if (m_picture.isNull()) {
+            p.drawTiledPixmap(rect(), m_leather);
+            p.setOpacity(0.35);
+            p.drawPixmap(width() - m_belt.width() - 56, qMin(20, height() - m_belt.height() - 80), m_belt);
+            p.setOpacity(1);
+        } else {
+            const QSize wanted = size() * devicePixelRatioF();
+            if (m_scaledFor != wanted) {
+                // cover the whole area, cut the rest
+                const QPixmap cover = m_picture.scaled(wanted, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+                m_scaled = cover.copy((cover.width() - wanted.width()) / 2, (cover.height() - wanted.height()) * 2 / 5, wanted.width(),
+                                      wanted.height());
+                m_scaled.setDevicePixelRatio(devicePixelRatioF());
+                m_scaledFor = wanted;
+            }
+            p.drawPixmap(0, 0, m_scaled);
+        }
         QLinearGradient shade(0, 0, 0, height());
         shade.setColorAt(0, QColor(16, 11, 8, 0xb0));
         shade.setColorAt(0.22, QColor(16, 11, 8, 0));
@@ -330,19 +469,49 @@ class HeroWidget : public QWidget {
         shade.setColorAt(1, QColor(16, 11, 8, 0xe8));
         p.fillRect(rect(), shade);
 
+        const int bottom = height() - (m_tabsVisible ? 72 : 20);
         const int room = width() - 56;
         int size = 48;
         while (size > 24 && QFontMetrics(pixelFont(size)).horizontalAdvance(m_title) > room)
             size -= 8;
         p.setFont(pixelFont(size));
-        drawPixelText(p, QRect(28, height() - 116, room, 60), Qt::AlignLeft | Qt::AlignBottom, m_title, CREAM);
+        drawPixelText(p, QRect(28, bottom - 96, room, 60), Qt::AlignLeft | Qt::AlignBottom, m_title, CREAM);
         p.setFont(pixelFont(16));
-        drawPixelText(p, QRect(28, height() - 50, room, 24), Qt::AlignLeft | Qt::AlignVCenter, m_subtitle, QColor(0xe6, 0xdf, 0xd0));
+        drawPixelText(p, QRect(28, bottom - 32, room, 24), Qt::AlignLeft | Qt::AlignVCenter, m_subtitle, QColor(0xe6, 0xdf, 0xd0));
     }
 
    private:
-    QPixmap m_leather, m_belt;
+    void load()
+    {
+        if (m_wantedKey.isEmpty() || m_cache.contains(m_wantedKey)) {
+            showPicture();
+            return;
+        }
+        m_loadingKey = m_wantedKey;
+        m_loader.setFuture(QtConcurrent::run([path = m_wantedPath] {
+            QImageReader reader(path);
+            const QSize size = reader.size();
+            if (size.width() > 2560)
+                reader.setScaledSize(size.scaled(2560, 2560, Qt::KeepAspectRatio));
+            return reader.read();
+        }));
+    }
+    void showPicture()
+    {
+        const auto* cached = m_wantedKey.isEmpty() ? nullptr : m_cache.object(m_wantedKey);
+        m_picture = cached ? *cached : QPixmap();  // a broken file is a null pixmap, so it becomes leather
+        m_scaledFor = {};
+        update();
+    }
+
+    QPixmap m_leather, m_belt, m_picture, m_scaled;
+    QSize m_scaledFor;
     QString m_title, m_subtitle;
+    QString m_wantedPath, m_wantedKey, m_loadingKey;
+    QCache<QString, QPixmap> m_cache{ 6 };
+    QFutureWatcher<QImage> m_loader;
+    QList<TabButton*> m_tabs;
+    bool m_tabsVisible = false;
 };
 
 class StrapWidget : public QWidget {
@@ -385,6 +554,9 @@ class StrapWidget : public QWidget {
     QPixmap m_strap;
     QStringList m_texts;
 };
+
+const QString PrettyView::BACKGROUND_SETTING = "PrettyBackground";
+const QString PrettyView::LEATHER_BACKGROUND = "leather";
 
 PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection, QWidget* parent)
     : QWidget(parent), m_model(model), m_selection(selection)
@@ -440,6 +612,12 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
     m_hero = new HeroWidget(this);
     m_accountButton = new PixelButton(QColor(0x17, 0x12, 0x0f, 0xd9), m_hero);
     m_accountButton->setIconSize({ 32, 32 });
+    m_mods = new TabButton("loadermods", m_hero);
+    m_worlds = new TabButton("worlds", m_hero);
+    m_screenshots = new TabButton("screenshots", m_hero);
+    m_instanceSettings = new TabButton("instance-settings", m_hero);
+    m_folder = new TabButton("viewfolder", m_hero);
+    m_hero->setTabs({ m_mods, m_worlds, m_screenshots, m_instanceSettings, m_folder });
 
     m_strap = new StrapWidget(this);
     m_playButton = new PlayButton(m_strap);
@@ -464,6 +642,12 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
     });
     connect(m_accountButton, &QPushButton::clicked, this,
             [this] { emit accountClicked(m_accountButton->mapToGlobal(QPoint(0, m_accountButton->height() + 2))); });
+
+    connect(m_mods, &QPushButton::clicked, this, [this] { emit pageRequested("mods"); });
+    connect(m_worlds, &QPushButton::clicked, this, [this] { emit pageRequested("worlds"); });
+    connect(m_screenshots, &QPushButton::clicked, this, [this] { emit pageRequested("screenshots"); });
+    connect(m_instanceSettings, &QPushButton::clicked, this, [this] { emit pageRequested("settings"); });
+    connect(m_folder, &QPushButton::clicked, this, &PrettyView::folderClicked);
 
     connect(m_list, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
         const auto index = indexOf(item);
@@ -633,6 +817,7 @@ void PrettyView::showListMenu(const QPoint& pos)
 
 void PrettyView::setInstance(BaseInstance* instance)
 {
+    m_instanceId = instance ? instance->id() : QString();
     m_running = instance && instance->isRunning();
     m_playButton->setEnabled(instance && (m_running || instance->canLaunch()));
     m_playButton->setStop(m_running);
@@ -642,11 +827,32 @@ void PrettyView::setInstance(BaseInstance* instance)
         m_hero->setTexts(tr("No instance selected"),
                          m_model->rowCount() == 0 ? tr("Press \"Add instance\" to start.") : tr("Choose an instance on the left."));
         m_strap->setStats({}, {}, {}, {});
+        m_hero->setTabsVisible(false);
+        m_hero->setPicture({});
         return;
     }
 
     const QString version = versionText(instance);
     m_hero->setTexts(instance->name(), version.isEmpty() ? QString() : "Minecraft " + version);
+
+    const QString game = instance->gameRoot();
+    const auto screenshots = pictures(FS::PathCombine(game, "screenshots"));
+    m_mods->setCount(QDir(instance->modsRoot()).entryList({ "*.jar", "*.zip", "*.litemod" }, QDir::Files).size());
+    m_worlds->setCount(countWorlds(FS::PathCombine(game, "saves")));
+    m_screenshots->setCount(screenshots.size());
+    m_hero->setTabsVisible(true);
+
+    QString picture = instance->settings()->getOrRegisterSetting(BACKGROUND_SETTING, "")->get().toString();
+    if (picture == LEATHER_BACKGROUND) {
+        picture.clear();
+    } else {
+        if (!picture.isEmpty())
+            picture = QDir(game).absoluteFilePath(picture);
+        // the chosen file may have been deleted
+        if (picture.isEmpty() || !QFileInfo::exists(picture))
+            picture = screenshots.isEmpty() ? QString() : screenshots.first().absoluteFilePath();
+    }
+    m_hero->setPicture(picture);
 
     QString last = tr("never");
     if (instance->lastLaunch() > 0) {
@@ -677,12 +883,22 @@ void PrettyView::retranslate()
 {
     m_addButton->setText(tr("Add instance"));
     m_settingsButton->setText(tr("Settings"));
+    m_mods->setText(tr("Mods"));
+    m_worlds->setText(tr("Worlds"));
+    m_screenshots->setText(tr("Screenshots"));
+    m_instanceSettings->setText(tr("Setup"));
+    m_folder->setText(tr("Folder"));
+    m_hero->layoutTabs();
 }
 
 void PrettyView::changeEvent(QEvent* event)
 {
     if (event->type() == QEvent::LanguageChange)
         retranslate();
+    // something may have changed while another window was used: new screenshots, mods, worlds
+    if (event->type() == QEvent::ActivationChange && isActiveWindow() && !m_instanceId.isEmpty())
+        if (auto* instance = APPLICATION->instances()->getInstanceById(m_instanceId))
+            setInstance(instance);
     QWidget::changeEvent(event);
 }
 
