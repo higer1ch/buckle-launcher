@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "TLauncher skins"
+msgstr "Скины TLauncher"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "&Install the TLauncher skin mod automatically"
+msgstr "&Устанавливать мод скинов TLauncher автоматически"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "Downloads the TLSkinCape mod from TLauncher's servers and keeps it up to date. Works with Fabric, Quilt and Forge."
+msgstr "Скачивает мод TLSkinCape с серверов TLauncher и обновляет его. Работает с Fabric, Quilt и Forge."
+
+msgctxt "InstallTLSkinCape"
+msgid "Checking the TLauncher skin mod..."
+msgstr "Проверка мода скинов TLauncher..."
+
+msgctxt "InstallTLSkinCape"
+msgid "Downloading the TLauncher skin mod..."
+msgstr "Скачивание мода скинов TLauncher..."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skin mod index"
+msgstr "Список модов скинов TLauncher"
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skin mod"
+msgstr "Мод скинов TLauncher"
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: the skin mod needs Fabric, Quilt or Forge."
+msgstr "Скины TLauncher: для мода скинов нужен Fabric, Quilt или Forge."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: using the already installed %1."
+msgstr "Скины TLauncher: используется уже установленный %1."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: couldn't get the list of skin mods, skins may be missing."
+msgstr "Скины TLauncher: не удалось получить список модов скинов, скины могут не отображаться."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: the list of skin mods is damaged: %1"
+msgstr "Скины TLauncher: список модов скинов повреждён: %1"
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: there is no skin mod for %1 %2."
+msgstr "Скины TLauncher: для %1 %2 мода скинов нет."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: the skin mod isn't downloaded yet, launch the game online once."
+msgstr "Скины TLauncher: мод скинов ещё не скачан, запустите игру один раз с интернетом."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: couldn't download the skin mod: %1"
+msgstr "Скины TLauncher: не удалось скачать мод скинов: %1"
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: libraries of the skin mod aren't downloaded yet, launch the game online once."
+msgstr "Скины TLauncher: библиотеки мода скинов ещё не скачаны, запустите игру один раз с интернетом."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: couldn't copy the skin mod to the mods folder."
+msgstr "Скины TLauncher: не удалось скопировать мод скинов в папку mods."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: %1 is installed."
+msgstr "Скины TLauncher: %1 установлен."
+
+msgctxt "InstallTLSkinCape"
+msgid "TLauncher skins: couldn't remove %1"
+msgstr "Скины TLauncher: не удалось удалить %1"
+
+msgctxt "TLauncherImport::PackInstallTask"
+msgid "Copying files from TLauncher..."
+msgstr "Копирование файлов из TLauncher..."
+
+msgctxt "TLauncherImport::PackInstallTask"
+msgid "Creating the instance..."
+msgstr "Создание экземпляра..."
+
+msgctxt "TLauncherImport::PackInstallTask"
+msgid "Some files couldn't be copied from TLauncher. Check that there is enough disk space and the game is closed.\n%1"
+msgstr "Не удалось скопировать некоторые файлы из TLauncher. Проверьте, что на диске хватает места и игра закрыта.\n%1"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "TLauncher"
+msgstr "TLauncher"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Copies a version from TLauncher into a new instance. Nothing is changed or removed in TLauncher."
+msgstr "Копирует сборку из TLauncher в новый экземпляр. В самом TLauncher ничего не меняется и не удаляется."
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Search and filter..."
+msgstr "Поиск..."
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Select TLauncher's game folder"
+msgstr "Выбрать папку игры TLauncher"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Name"
+msgstr "Название"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Mod loader"
+msgstr "Загрузчик модов"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "&Worlds"
+msgstr "&Миры"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "&Resource packs and shaders"
+msgstr "&Ресурспаки и шейдеры"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Game &settings and servers"
+msgstr "&Настройки и серверы"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "&TLauncher skins"
+msgstr "&Скины TLauncher"
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "Installs TLauncher's skin mod automatically. Works with Fabric, Quilt and Forge."
+msgstr "Автоматически устанавливает мод скинов TLauncher. Работает с Fabric, Quilt и Forge."
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "This version uses TLauncher's main folder, so the worlds and packs of all such versions will be copied."
+msgstr "Эта сборка использует общую папку TLauncher, поэтому скопируются миры и ресурспаки всех таких сборок."
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "OptiFine or another add-on of this version can't be copied."
+msgstr "OptiFine или другое дополнение этой сборки скопировать нельзя."
+
+msgctxt "TLauncherImport::ImportTLauncherPage"
+msgid "No versions found in %1"
+msgstr "В папке %1 сборок не найдено"

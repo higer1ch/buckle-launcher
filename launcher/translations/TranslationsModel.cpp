@@ -163,6 +163,8 @@ struct TranslationsModel::Private {
     QString m_selectedLanguage = g_defaultLangCode;
     std::unique_ptr<QTranslator> m_qtTranslator;
     std::unique_ptr<QTranslator> m_appTranslator;
+    /// Built-in translations of the strings that only exist in this fork and are missing in the downloaded files
+    std::unique_ptr<QTranslator> m_forkTranslator;
 
     Net::Download* m_indexTask = nullptr;
     QString m_downloadingTranslation;
@@ -465,6 +467,10 @@ bool TranslationsModel::selectLanguage(QString key) const
         QCoreApplication::removeTranslator(d->m_appTranslator.get());
         d->m_appTranslator.reset();
     }
+    if (d->m_forkTranslator) {
+        QCoreApplication::removeTranslator(d->m_forkTranslator.get());
+        d->m_forkTranslator.reset();
+    }
     if (d->m_qtTranslator) {
         QCoreApplication::removeTranslator(d->m_qtTranslator.get());
         d->m_qtTranslator.reset();
@@ -529,6 +535,12 @@ bool TranslationsModel::selectLanguage(QString key) const
         }
     } else {
         d->m_appTranslator.reset();
+    }
+
+    // resources are named by the plain language code: "ru" for both "ru" and "ru_RU"
+    if (const QString forkFile = ":/translations/fork_" + langCode.section('_', 0, 0) + ".po"; QFile::exists(forkFile)) {
+        d->m_forkTranslator = std::make_unique<POTranslator>(forkFile);
+        QCoreApplication::installTranslator(d->m_forkTranslator.get());
     }
     d->m_selectedLanguage = langCode;
     return successful;

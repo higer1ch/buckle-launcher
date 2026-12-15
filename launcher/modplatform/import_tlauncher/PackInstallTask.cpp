@@ -84,8 +84,7 @@ void PackInstallTask::createInstance()
 {
     const auto failed = m_copyWatcher.result();
     if (!failed.isEmpty()) {
-        emitFailed(tr("Couldn't copy %n file(s) from TLauncher. Check that there is enough disk space and the game is closed.\n%1", "",
-                      static_cast<int>(failed.size()))
+        emitFailed(tr("Some files couldn't be copied from TLauncher. Check that there is enough disk space and the game is closed.\n%1")
                        .arg(failed.mid(0, 5).join('\n')));
         return;
     }
