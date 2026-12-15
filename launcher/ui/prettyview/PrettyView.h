@@ -33,6 +33,7 @@ class PlayButton;
 class HeroWidget;
 class TabButton;
 class StrapWidget;
+class CatWidget;
 
 /**
  * The second look of the main window: instances on the left, a belt with the play button at the bottom.
@@ -47,6 +48,7 @@ class PrettyView : public QWidget {
     /// Shows this instance, or the "nothing selected" state for nullptr. The pointer is not kept.
     void setInstance(BaseInstance* instance);
     void setAccount(const QString& name, const QString& type, const QIcon& face);
+    void setCatVisible(bool visible);
     /// The widget that gets the keyboard focus
     QWidget* listWidget() const;
 
@@ -98,6 +100,7 @@ class PrettyView : public QWidget {
     HeroWidget* m_hero;
     StrapWidget* m_strap;
     PlayButton* m_playButton;
+    CatWidget* m_cat;
     TabButton* m_mods;
     TabButton* m_worlds;
     TabButton* m_screenshots;

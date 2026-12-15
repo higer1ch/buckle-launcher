@@ -40,6 +40,7 @@
 #include <QScrollBar>
 #include <QStyledItemDelegate>
 #include <QVBoxLayout>
+#include <QVariantAnimation>
 #include <QtConcurrent>
 
 #include <algorithm>
@@ -516,6 +517,8 @@ class HeroWidget : public QWidget {
 
 class StrapWidget : public QWidget {
    public:
+    static constexpr int STRAP_TOP = 18;
+
     explicit StrapWidget(QWidget* parent) : QWidget(parent), m_strap(scaled("strap.png", 3)) { setFixedHeight(126); }
     void setStats(const QString& lastLabel, const QString& last, const QString& totalLabel, const QString& total)
     {
@@ -528,7 +531,7 @@ class StrapWidget : public QWidget {
     {
         QPainter p(this);
         p.fillRect(rect(), QColor(0x14, 0x10, 0x0d));
-        p.drawTiledPixmap(0, 18, width(), m_strap.height(), m_strap);
+        p.drawTiledPixmap(0, STRAP_TOP, width(), m_strap.height(), m_strap);
         const int center = width() / 2;
         for (int distance : { 200, 260 }) {
             if (distance == 260 && width() < 1000)
@@ -553,6 +556,80 @@ class StrapWidget : public QWidget {
    private:
     QPixmap m_strap;
     QStringList m_texts;
+};
+
+/// The cat that sits behind the strap. It is only as high as its visible part, so it never covers anything else.
+class CatWidget : public QWidget {
+   public:
+    explicit CatWidget(QWidget* parent) : QWidget(parent), m_picture(scaled("cat.png", PIXEL))
+    {
+        m_animation.setDuration(200);
+        m_animation.setEasingCurve(QEasingCurve::OutCubic);
+        connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+            m_visiblePart = value.toInt() / PIXEL * PIXEL;  // moves by whole pixels of the picture
+            place();
+        });
+        m_visiblePart = target();
+    }
+    /// The middle of the cat and the edge of the strap it hides behind
+    void setSeat(const QPoint& seat)
+    {
+        m_seat = seat;
+        place();
+    }
+    void setRunning(bool running)
+    {
+        if (m_running == running)
+            return;
+        m_running = running;
+        move();
+    }
+
+   protected:
+    void enterEvent(QEnterEvent*) override
+    {
+        m_hover = true;
+        move();
+    }
+    void leaveEvent(QEvent*) override
+    {
+        m_hover = false;
+        move();
+    }
+    void hideEvent(QHideEvent*) override
+    {
+        m_hover = false;
+        m_animation.stop();
+        m_visiblePart = target();
+        place();
+    }
+    void paintEvent(QPaintEvent*) override { QPainter(this).drawPixmap(0, 0, m_picture); }
+
+   private:
+    static constexpr int PIXEL = 4;
+
+    /// Only the ears are seen while the game runs
+    int target() const { return m_running ? (m_hover ? 52 : 24) : (m_hover ? 76 : 52); }
+    void move()
+    {
+        m_animation.stop();
+        if (!isVisible() || style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, this) == 0) {
+            m_visiblePart = target();
+            place();
+            return;
+        }
+        m_animation.setStartValue(m_visiblePart);
+        m_animation.setEndValue(target());
+        m_animation.start();
+    }
+    void place() { setGeometry(m_seat.x() - m_picture.width() / 2, m_seat.y() - m_visiblePart, m_picture.width(), m_visiblePart); }
+
+    QPixmap m_picture;
+    QVariantAnimation m_animation;
+    QPoint m_seat;
+    int m_visiblePart = 0;
+    bool m_running = false;
+    bool m_hover = false;
 };
 
 const QString PrettyView::BACKGROUND_SETTING = "PrettyBackground";
@@ -631,6 +708,8 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
     layout->setSpacing(0);
     layout->addLayout(top, 1);
     layout->addWidget(m_strap);
+
+    m_cat = new CatWidget(this);
 
     connect(m_addButton, &QPushButton::clicked, this, &PrettyView::addInstanceClicked);
     connect(m_settingsButton, &QPushButton::clicked, this, &PrettyView::settingsClicked);
@@ -821,6 +900,7 @@ void PrettyView::setInstance(BaseInstance* instance)
     m_running = instance && instance->isRunning();
     m_playButton->setEnabled(instance && (m_running || instance->canLaunch()));
     m_playButton->setStop(m_running);
+    m_cat->setRunning(m_running);
     m_playButton->setText(m_running ? tr("Stop") : tr("Play"));
 
     if (!instance) {
@@ -910,6 +990,12 @@ void PrettyView::resizeEvent(QResizeEvent* event)
     const QSize size = m_accountButton->sizeHint().boundedTo({ m_hero->width() - 32, 100 });
     m_accountButton->setGeometry(m_hero->width() - size.width() - 16, 14, size.width(), size.height());
     m_playButton->move((m_strap->width() - m_playButton->width()) / 2, 3);
+    m_cat->setSeat({ width() - 92, m_strap->y() + StrapWidget::STRAP_TOP });
+}
+
+void PrettyView::setCatVisible(bool visible)
+{
+    m_cat->setVisible(visible);
 }
 
 bool PrettyView::eventFilter(QObject* object, QEvent* event)

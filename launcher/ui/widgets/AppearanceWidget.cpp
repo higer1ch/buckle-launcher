@@ -57,6 +57,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
     if (themesOnly) {
         m_ui->prettyViewCheckBox->hide();
+        m_ui->prettyCatCheckBox->hide();
         m_ui->catPackLabel->hide();
         m_ui->catPackComboBox->hide();
         m_ui->catPackFolder->hide();
@@ -72,6 +73,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         updateCatPreview();
     }
 
+    connect(m_ui->prettyViewCheckBox, &QCheckBox::toggled, m_ui->prettyCatCheckBox, &QWidget::setEnabled);
     connect(m_ui->fontSizeBox, &QSpinBox::valueChanged, this, &AppearanceWidget::updateConsolePreview);
     connect(m_ui->consoleFont, &QFontComboBox::currentFontChanged, this, &AppearanceWidget::updateConsolePreview);
 
@@ -101,6 +103,7 @@ void AppearanceWidget::applySettings()
     settings->set("ConsoleFont", consoleFontFamily);
     settings->set("ConsoleFontSize", m_ui->fontSizeBox->value());
     settings->set("PrettyMainWindow", m_ui->prettyViewCheckBox->isChecked());
+    settings->set("PrettyCat", m_ui->prettyCatCheckBox->isChecked());
     settings->set("CatOpacity", m_ui->catOpacitySlider->value());
     auto catFit = m_ui->catFitComboBox->currentIndex();
     settings->set("CatFit", catFit == 0 ? "fit" : catFit == 1 ? "fill" : "strech");
@@ -122,6 +125,8 @@ void AppearanceWidget::loadSettings()
     m_ui->fontSizeBox->setValue(fontSize);
 
     m_ui->prettyViewCheckBox->setChecked(settings->get("PrettyMainWindow").toBool());
+    m_ui->prettyCatCheckBox->setChecked(settings->get("PrettyCat").toBool());
+    m_ui->prettyCatCheckBox->setEnabled(m_ui->prettyViewCheckBox->isChecked());
     m_ui->catOpacitySlider->setValue(settings->get("CatOpacity").toInt());
 
     auto catFit = settings->get("CatFit").toString();

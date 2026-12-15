@@ -726,14 +726,16 @@ QByteArray MainWindow::toolbarState() const
 void MainWindow::applyViewMode()
 {
     const bool pretty = APPLICATION->settings()->get("PrettyMainWindow").toBool();
+    if (pretty && !m_prettyView)
+        createPrettyView();
+    if (m_prettyView)
+        m_prettyView->setCatVisible(APPLICATION->settings()->get("PrettyCat").toBool());
     if (pretty == m_prettyMode)
         return;
 
     if (pretty) {
         m_simpleViewState = saveState();
         m_prettyMode = true;
-        if (!m_prettyView)
-            createPrettyView();
         updatePrettyView();
         for (auto* toolBar : { static_cast<QToolBar*>(ui->mainToolBar), static_cast<QToolBar*>(ui->instanceToolBar),
                                static_cast<QToolBar*>(ui->newsToolBar) })

@@ -280,5 +280,13 @@ msgid "&Pretty main window"
 msgstr "&Гарний вигляд головного вікна"
 
 msgctxt "AppearanceWidget"
+msgid "Cat behind the belt"
+msgstr "Кіт за ременем"
+
+msgctxt "AppearanceWidget"
+msgid "It sits on the right, behind the belt, and hides while the game is running."
+msgstr "Сидить праворуч за ременем, а поки гра запущена — ховається."
+
+msgctxt "AppearanceWidget"
 msgid "Replaces the toolbars with a leather belt and a big play button. Instances, groups and accounts stay the same."
 msgstr "Замість панелей — шкіряний ремінь і велика кнопка «Грати». Збірки, групи та облікові записи ті самі."
