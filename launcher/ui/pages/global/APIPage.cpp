@@ -251,10 +251,22 @@ void APIPage::applySettings()
     upgradeToHTTPS(fmlLibsURL);
 
     s->set("FallbackMRBlockedMods", ui->FallbackMRBlockedMods->checkState());
-    s->set("MetaURLOverride", metaURL.toString());
+    if (ui->autoServersCheckBox->isChecked()) {
+        // The fields are empty in automatic mode. Keep the servers chosen by PineconeNetworkCheck: it only runs on startup,
+        // so clearing them here would switch to the primary servers, even if they are unreachable, until the next restart
+        auto clearIfCustom = [s](const QString& name, const QList<QString>& known) {
+            if (!known.contains(s->get(name).toString())) {
+                s->set(name, "");
+            }
+        };
+        clearIfCustom("MetaURLOverride", PineconeNetworkCheck::metaUrls().values());
+        clearIfCustom("LegacyFMLLibsURLOverride", PineconeNetworkCheck::fmlLibsUrls().values());
+    } else {
+        s->set("MetaURLOverride", metaURL.toString());
+        s->set("LegacyFMLLibsURLOverride", fmlLibsURL.toString());
+    }
     s->set("MetaRefreshOnLaunch", ui->metaRefreshOnLaunchCB->checkState() == Qt::Checked);
     s->set("ResourceURLOverride", resourceURL.toString());
-    s->set("LegacyFMLLibsURLOverride", fmlLibsURL.toString());
     QString flameKey = ui->flameKey->text();
     s->set("FlameKeyOverride", flameKey);
     QString modrinthToken = ui->modrinthToken->text();
