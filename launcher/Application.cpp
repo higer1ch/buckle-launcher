@@ -1256,6 +1256,9 @@ bool Application::createSetupWizard()
     bool themeInterventionRequired = !validWidgets || !validIcons;
     bool wizardRequired = javaRequired || languageRequired || pasteInterventionRequired || themeInterventionRequired || askjava || login;
     if (wizardRequired) {
+        // a new user, nobody has chosen a look yet
+        if (settings()->get("IconTheme").toString().isEmpty())
+            settings()->set("PrettyMainWindow", true);
         // set default theme after going into theme wizard
         if (!validIcons)
             settings()->set("IconTheme", QString("buckle"));

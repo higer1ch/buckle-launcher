@@ -14,6 +14,7 @@
 - **переносит сборки из TLauncher**: моды, настройки, миры, ресурспаки. Сам TLauncher при этом не меняется;
 - **показывает скины TLauncher**: мод скинов ставится сам, если включить галочку. Нужен Fabric, Quilt или Forge;
 - офлайн-аккаунт добавляется сразу, по одному нику, вход через Ely.by тоже работает. Вход через Microsoft и каталог CurseForge пока недоступны: для них нужны свои ключи (раздел «Службы» в настройках);
+- **красивый вид главного окна**: кожаный ремень, кнопка «Играть» в виде пряжки, скриншоты сборок на фоне и кот. У новых пользователей включён сразу, переключается в «Параметры» → «Внешний вид»;
 - своя тема пиксельных иконок «Buckle». Остальные темы остались в настройках;
 - не сбивает адрес серверов при закрытии настроек, из-за чего могла появляться ошибка загрузки метаданных.
 
@@ -21,6 +22,7 @@
 
 - **Import from TLauncher**: Add Instance → TLauncher copies mods, configs, worlds and packs into a new instance. TLauncher's files are only read.
 - **TLauncher skins**: an optional setting installs and updates TLauncher's skin mod (TLSkinCape). It is downloaded from TLauncher's servers and is not part of this repository.
+- **Pretty main window**: a leather belt with the play button as its buckle, screenshots of the instances in the background and a cat. On by default for new users, can be switched in Settings → Appearance.
 - **Buckle icon theme**: pixel leather and metal icons, on by default for new users. The other themes are still there.
 - Automatically selected servers are kept when the settings are closed.
 
