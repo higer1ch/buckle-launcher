@@ -13,7 +13,7 @@
 
 - **переносит сборки из TLauncher**: моды, настройки, миры, ресурспаки. Сам TLauncher при этом не меняется;
 - **показывает скины TLauncher**: мод скинов ставится сам, если включить галочку. Нужен Fabric, Quilt или Forge;
-- офлайн-аккаунт добавляется сразу, по одному нику, вход через Ely.by тоже работает. Вход через Microsoft и каталог CurseForge пока недоступны: для них нужны свои ключи (раздел «Службы» в настройках);
+- офлайн-аккаунт добавляется сразу, по одному нику, входы через Ely.by и Microsoft тоже работают. Каталог CurseForge пока недоступен: для него нужен свой ключ (раздел «Службы» в настройках);
 - **красивый вид главного окна**: кожаный ремень, кнопка «Играть» в виде пряжки, скриншоты сборок на фоне и кот. У новых пользователей включён сразу, переключается в «Параметры» → «Внешний вид»;
 - своя тема пиксельных иконок «Buckle». Остальные темы остались в настройках;
 - не сбивает адрес серверов при закрытии настроек, из-за чего могла появляться ошибка загрузки метаданных.
@@ -26,7 +26,7 @@
 - **Buckle icon theme**: pixel leather and metal icons, on by default for new users. The other themes are still there.
 - Automatically selected servers are kept when the settings are closed.
 
-Buckle doesn't include API keys of PineconeMC and Prism Launcher, so CurseForge and the Microsoft login are unavailable until you enter your own keys in the settings (Services page). Ely.by and offline accounts work right away.
+Ely.by, Microsoft and offline accounts work right away. The Microsoft login uses the client ID of Prism Launcher, so Microsoft shows that name when you sign in. CurseForge is unavailable until you enter your own API key in the settings (Services page).
 
 ## Installation
 
