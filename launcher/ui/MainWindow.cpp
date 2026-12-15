@@ -287,7 +287,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         connect(newsLabel, &QAbstractButton::clicked, this, &MainWindow::newsButtonClicked);
         connect(m_newsChecker.get(), &NewsChecker::newsLoaded, this, &MainWindow::updateNewsLabel);
-        connect(APPLICATION, &Application::shouldReloadNews, m_newsChecker.get(), &NewsChecker::reloadNews);
+        if (!BuildConfig.NEWS_RSS_URL.isEmpty()) {
+            connect(APPLICATION, &Application::shouldReloadNews, m_newsChecker.get(), &NewsChecker::reloadNews);
+        }
         updateNewsLabel();
     }
 
@@ -411,6 +413,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     {
         //m_newsChecker->reloadNews();
         updateNewsLabel();
+        if (BuildConfig.NEWS_RSS_URL.isEmpty()) {
+            // without a name restoreState() can't bring it back
+            removeToolBar(ui->newsToolBar);
+            ui->newsToolBar->setObjectName({});
+            ui->newsToolBar->toggleViewAction()->setVisible(false);
+        }
     }
 
     if (APPLICATION->updaterEnabled()) {

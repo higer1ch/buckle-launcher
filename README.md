@@ -1,76 +1,42 @@
-> [!CAUTION]
-> **There's now malicious links in the wild that disguise themselves as this project.**
->
-> Make sure that you download PineconeMC from `elyprismlauncher.github.io` and/or `pineconemc.ru`.
+<p align="center"><img alt="Buckle" src="/program_info/io.github.higer1ch.Buckle.svg" width="128"></p>
+
+<h1 align="center">Buckle</h1>
 
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="/program_info/ru.pineconemc.launcher.logo-darkmode.svg">
-  <source media="(prefers-color-scheme: light)" srcset="/program_info/ru.pineconemc.launcher.logo.svg">
-  <img alt="ru.pineconemc.launcher" src="/program_info/ru.pineconemc.launcher.logo.svg" width="40%">
-</picture>
+  A personal fork of <a href="https://github.com/ElyPrismLauncher/Launcher">PineconeMC (ElyPrismLauncher)</a>, which is a fork of <a href="https://github.com/PrismLauncher/PrismLauncher">Prism Launcher</a>.<br />
+  It is <b>not</b> endorsed by or affiliated with PineconeMC, Prism Launcher, Ely.by or TLauncher.
 </p>
 
-<p align="center">
-  This <b>fork</b> of Prism Launcher adds integrated support for Ely.by accounts (MSA accounts can still be used)<br />
-  <br />This is <b>not</b> endorsed by Prism Launcher or Ely.by.
-</p>
+## Что это
 
-## Why this fork?
+Лаунчер Minecraft для тех, кто переходит с TLauncher. От PineconeMC отличается тем, что:
 
-There are already quite a few forks out in the wild that add Ely.by support and/or disable the Microsoft account requirement. This fork goes beyond simply adding a login-password prompt and authlib-injector download.
+- **переносит сборки из TLauncher**: моды, настройки, миры, ресурспаки. Сам TLauncher при этом не меняется;
+- **показывает скины TLauncher**: мод скинов ставится сам, если включить галочку. Нужен Fabric, Quilt или Forge;
+- офлайн-аккаунт добавляется сразу, по одному нику. Вход через Microsoft и Ely.by и каталог CurseForge пока недоступны: для них нужны свои ключи (раздел «Службы» в настройках);
+- не сбивает адрес серверов при закрытии настроек, из-за чего могла появляться ошибка загрузки метаданных.
 
-- Modern and secure login: PineconeMC uses OAuth2 to log you in. This means that your credentials are never transferred to the launcher. Instead, you log into your account on the official Ely.by page in the browser, and Ely.by gives the launcher a token to access your account with limited privileges.
-- Skins support on servers: All other forks rely exclusively on authlib-injector to patch Minecraft to support Ely.by. But authlib-injector can't provide skins on servers that don't have a special skins plugin installed. PineconeMC uses Ely.by's official Authlib patches, allowing you to see skins anywhere
+## What is different from PineconeMC
+
+- **Import from TLauncher**: Add Instance → TLauncher copies mods, configs, worlds and packs into a new instance. TLauncher's files are only read.
+- **TLauncher skins**: an optional setting installs and updates TLauncher's skin mod (TLSkinCape). It is downloaded from TLauncher's servers and is not part of this repository.
+- Automatically selected servers are kept when the settings are closed.
+
+Buckle doesn't include API keys of PineconeMC and Prism Launcher, so CurseForge and the Microsoft and Ely.by logins are unavailable until you enter your own keys in the settings (Services page). Offline accounts work right away.
 
 ## Installation
 
-- All downloads and instructions for PineconeMC can be found on the [Releases](https://github.com/ElyPrismLauncher/Launcher/releases/latest) page.
-- Last build status can be found in the [GitHub Actions](https://github.com/ElyPrismLauncher/Launcher/actions) tab.
-
-### Development Builds
-
-Please understand that these builds are not intended for most users. There may be bugs, and other instabilities. You have been warned.
-
-There are development builds available through:
-
-- [GitHub Actions](https://github.com/ElyPrismLauncher/Launcher/actions) (includes builds from pull requests opened by contributors)
-- [nightly.link](https://nightly.link/ElyPrismLauncher/Launcher/workflows/build/develop) (this will always point only to the latest version of develop)
-
-These have debug information in the binaries, so their file sizes are relatively larger.
-
-## Community & Support
-
-Feel free to create a GitHub issue if you find a bug or want to suggest a new feature. We have a Discord server where other community members can help you:
-
-[![Octol1ttle's Studio Discord server](https://discordapp.com/api/guilds/1201522867901313045/widget.png?style=banner3)](https://discord.gg/5kcBCvnbTp)
+Windows x64: download the portable zip from [Releases](https://github.com/higer1ch/buckle-launcher/releases), unpack it and run `buckle.exe`. All data is stored in the same folder.
 
 ## Building
 
-If you want to build PineconeMC yourself, check the [build instructions](https://prismlauncher.org/wiki/development/build-instructions).
+See the [build instructions](https://prismlauncher.org/wiki/development/build-instructions) of Prism Launcher.
 
-## The following comes from the original Prism Launcher README
+## Bugs
 
-### Forking/Redistributing/Custom builds policy
+Please report problems with this fork [here](https://github.com/higer1ch/buckle-launcher/issues), not to PineconeMC or Prism Launcher.
 
-You are free to fork, redistribute and provide custom builds as long as you follow the terms of the [license](LICENSE) (this is a legal responsibility), and if you made code changes rather than just packaging a custom build, please do the following as a basic courtesy:
+## License
 
-- Make it clear that your fork is not Prism Launcher and is not endorsed by or affiliated with the Prism Launcher project (<https://prismlauncher.org>).
-- Go through [CMakeLists.txt](CMakeLists.txt) and change Prism Launcher's API keys to your own or set them to empty strings (`""`) to disable them (this way the program will still compile but the functionality requiring those keys will be disabled).
-
-If you have any questions or want any clarification on the above conditions please make an issue and ask us.
-
-If you are just building Prism Launcher for your distribution, please make sure to set the `Launcher_BUILD_PLATFORM` to a slug representing your distribution. Examples are `archlinux`, `fedora` and `nixpkgs`.
-
-Note that if you build this software without removing the provided API keys in [CMakeLists.txt](CMakeLists.txt) you are accepting the following terms and conditions:
-
-- [Microsoft Identity Platform Terms of Use](https://docs.microsoft.com/en-us/legal/microsoft-identity-platform/terms-of-use)
-- [CurseForge 3rd Party API Terms and Conditions](https://support.curseforge.com/en/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions)
-
-If you do not agree with these terms and conditions, then remove the associated API keys from the [CMakeLists.txt](CMakeLists.txt) file by setting them to an empty string (`""`).
-
-### License [![https://github.com/PrismLauncher/PrismLauncher/blob/develop/LICENSE](https://img.shields.io/github/license/PrismLauncher/PrismLauncher?label=License&logo=gnu&color=C4282D)](LICENSE)
-
-All launcher code is available under the GPL-3.0-only license.
-
-The logo and related assets are under the CC BY-SA 4.0 license.
+All launcher code is available under the GPL-3.0-only license, see [LICENSE](LICENSE) and [COPYING.md](COPYING.md).
+The logo of Prism Launcher and related assets are under the CC BY-SA 4.0 license.

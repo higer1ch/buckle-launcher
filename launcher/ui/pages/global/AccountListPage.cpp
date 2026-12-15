@@ -55,9 +55,13 @@
 AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new Ui::AccountListPage)
 {
     ui->setupUi(this);
-    ui->listView->setEmptyString(
-        tr("Welcome!\n"
-           "If you're new here, you can select the \"Add Ely.by\" button to link your Ely.by account."));
+    if (APPLICATION->capabilities() & Application::SupportsEly) {
+        ui->listView->setEmptyString(
+            tr("Welcome!\n"
+               "If you're new here, you can select the \"Add Ely.by\" button to link your Ely.by account."));
+    } else {
+        ui->listView->setEmptyString(tr("Welcome!\nSelect the \"Add Offline\" button and enter your nickname."));
+    }
     ui->listView->setEmptyMode(VersionListView::String);
     ui->listView->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -89,6 +93,10 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
     if (~APPLICATION->capabilities() & Application::SupportsMSA) {
         ui->actionAddMicrosoft->setVisible(false);
         ui->actionAddMicrosoft->setToolTip(tr("No Microsoft Authentication client ID was set."));
+    }
+    // The same goes for Ely.by
+    if (~APPLICATION->capabilities() & Application::SupportsEly) {
+        ui->actionAddEly->setVisible(false);
     }
 }
 

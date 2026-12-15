@@ -643,7 +643,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     {
         // Provide a fallback for migration from PolyMC
         m_settings.reset(
-            new INISettingsObject({ BuildConfig.LAUNCHER_CONFIGFILE, "prismlauncher.cfg", "polymc.cfg", "multimc.cfg" }, this));
+            new INISettingsObject({ BuildConfig.LAUNCHER_CONFIGFILE, "elyprismlauncher.cfg", "prismlauncher.cfg", "polymc.cfg", "multimc.cfg" }, this));
 
         // Theming
         m_settings->registerSetting("IconTheme", QString());
@@ -1523,7 +1523,10 @@ JavaInstallList* Application::javalist()
 
 QIcon Application::logo()
 {
-    return QIcon(":/" + BuildConfig.LAUNCHER_SVGFILENAME);
+    QIcon icon(":/" + BuildConfig.LAUNCHER_SVGFILENAME);
+    // the pixel art has a simplified version for title bars
+    icon.addFile(":/" + BuildConfig.LAUNCHER_APPID + "_16.png", QSize(16, 16));
+    return icon;
 }
 
 bool Application::openJsonEditor(const QString& filename)
@@ -1854,6 +1857,8 @@ void Application::updateCapabilities()
     m_capabilities = None;
     if (!getMSAClientID().isEmpty())
         m_capabilities |= SupportsMSA;
+    if (!getElyClientID().isEmpty())
+        m_capabilities |= SupportsEly;
     if (!getFlameAPIKey().isEmpty())
         m_capabilities |= SupportsFlame;
 

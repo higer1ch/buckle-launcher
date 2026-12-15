@@ -87,6 +87,14 @@ msgctxt "TLauncherImport::PackInstallTask"
 msgid "Some files couldn't be copied from TLauncher. Check that there is enough disk space and the game is closed.\n%1"
 msgstr "Не вдалося скопіювати деякі файли з TLauncher. Перевірте, що на диску вистачає місця і гру закрито.\n%1"
 
+msgctxt "AccountListPage"
+msgid "Welcome!\nSelect the \"Add Offline\" button and enter your nickname."
+msgstr "Ласкаво просимо!\nНатисніть «Додати автономний обліковий запис» і введіть свій нік."
+
+msgctxt "MSAStep"
+msgid "Login successful, you can close this page and return to the launcher."
+msgstr "Вхід виконано. Можна закрити цю сторінку й повернутися до лаунчера."
+
 msgctxt "TLauncherImport::ImportTLauncherPage"
 msgid "TLauncher"
 msgstr "TLauncher"

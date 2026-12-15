@@ -109,6 +109,7 @@ class Application : public QApplication {
         SupportsFlame = 1 << 1,
         SupportsGameMode = 1 << 2,
         SupportsMangoHud = 1 << 3,
+        SupportsEly = 1 << 4,
     };
     Q_DECLARE_FLAGS(Capabilities, Capability)
 

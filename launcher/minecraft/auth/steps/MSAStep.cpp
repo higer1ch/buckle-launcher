@@ -118,7 +118,10 @@ MSAStep::MSAStep(AccountData* data, bool silent, QString clientId, QString scope
 
     {
         auto replyHandler = new LoggingOAuthHttpServerReplyHandler(this);
-        replyHandler->setCallbackText(QString(R"XXX(
+        if (BuildConfig.LOGIN_CALLBACK_URL.isEmpty()) {
+            replyHandler->setCallbackText(tr("Login successful, you can close this page and return to the launcher."));
+        } else {
+            replyHandler->setCallbackText(QString(R"XXX(
     <noscript>
       <meta http-equiv="Refresh" content="0; URL=%1" />
     </noscript>
@@ -127,7 +130,8 @@ MSAStep::MSAStep(AccountData* data, bool silent, QString clientId, QString scope
       window.location.replace("%1");
     </script>
     )XXX")
-                                          .arg(BuildConfig.LOGIN_CALLBACK_URL));
+                                              .arg(BuildConfig.LOGIN_CALLBACK_URL));
+        }
         m_oauth2.setReplyHandler(replyHandler);
     } else {
         m_oauth2.setReplyHandler(new CustomOAuthOobReplyHandler(this));

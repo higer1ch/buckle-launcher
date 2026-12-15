@@ -55,7 +55,7 @@ QString getCreditsHtml()
     dataFile.close();
 
     return fileContent.arg(QObject::tr("Prism Launcher Developers"), QObject::tr("MultiMC Developers"),
-                           QObject::tr("With special thanks to"), QObject::tr("%1 Developers").arg(BuildConfig.LAUNCHER_DISPLAYNAME));
+                           QObject::tr("With special thanks to"), QObject::tr("%1 Developers").arg("PineconeMC"));
 }
 
 QString getLicenseHtml()
