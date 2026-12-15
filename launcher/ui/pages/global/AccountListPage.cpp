@@ -57,8 +57,7 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
     ui->setupUi(this);
     if (APPLICATION->capabilities() & Application::SupportsEly) {
         ui->listView->setEmptyString(
-            tr("Welcome!\n"
-               "If you're new here, you can select the \"Add Ely.by\" button to link your Ely.by account."));
+            tr("Welcome!\nSelect \"Add Offline\" and enter your nickname, or \"Add Ely.by\" to use an Ely.by account."));
     } else {
         ui->listView->setEmptyString(tr("Welcome!\nSelect the \"Add Offline\" button and enter your nickname."));
     }

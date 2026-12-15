@@ -91,6 +91,22 @@ msgctxt "AccountListPage"
 msgid "Welcome!\nSelect the \"Add Offline\" button and enter your nickname."
 msgstr "Ласкаво просимо!\nНатисніть «Додати автономний обліковий запис» і введіть свій нік."
 
+msgctxt "AccountListPage"
+msgid "Welcome!\nSelect \"Add Offline\" and enter your nickname, or \"Add Ely.by\" to use an Ely.by account."
+msgstr "Ласкаво просимо!\nНатисніть «Додати автономний обліковий запис» і введіть нік або увійдіть через Ely.by."
+
+msgctxt "AccountListPage"
+msgid "&Add Ely.by"
+msgstr "&Додати Ely.by"
+
+msgctxt "ElyLoginDialog"
+msgid "Add Ely.by account"
+msgstr "Додавання облікового запису Ely.by"
+
+msgctxt "ElyLoginDialog"
+msgid "Sign in with Ely.by"
+msgstr "Увійти через Ely.by"
+
 msgctxt "MSAStep"
 msgid "Login successful, you can close this page and return to the launcher."
 msgstr "Вхід виконано. Можна закрити цю сторінку й повернутися до лаунчера."

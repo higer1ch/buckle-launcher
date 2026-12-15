@@ -13,16 +13,18 @@
 
 - **переносит сборки из TLauncher**: моды, настройки, миры, ресурспаки. Сам TLauncher при этом не меняется;
 - **показывает скины TLauncher**: мод скинов ставится сам, если включить галочку. Нужен Fabric, Quilt или Forge;
-- офлайн-аккаунт добавляется сразу, по одному нику. Вход через Microsoft и Ely.by и каталог CurseForge пока недоступны: для них нужны свои ключи (раздел «Службы» в настройках);
+- офлайн-аккаунт добавляется сразу, по одному нику, вход через Ely.by тоже работает. Вход через Microsoft и каталог CurseForge пока недоступны: для них нужны свои ключи (раздел «Службы» в настройках);
+- своя тема пиксельных иконок «Buckle». Остальные темы остались в настройках;
 - не сбивает адрес серверов при закрытии настроек, из-за чего могла появляться ошибка загрузки метаданных.
 
 ## What is different from PineconeMC
 
 - **Import from TLauncher**: Add Instance → TLauncher copies mods, configs, worlds and packs into a new instance. TLauncher's files are only read.
 - **TLauncher skins**: an optional setting installs and updates TLauncher's skin mod (TLSkinCape). It is downloaded from TLauncher's servers and is not part of this repository.
+- **Buckle icon theme**: pixel leather and metal icons, on by default for new users. The other themes are still there.
 - Automatically selected servers are kept when the settings are closed.
 
-Buckle doesn't include API keys of PineconeMC and Prism Launcher, so CurseForge and the Microsoft and Ely.by logins are unavailable until you enter your own keys in the settings (Services page). Offline accounts work right away.
+Buckle doesn't include API keys of PineconeMC and Prism Launcher, so CurseForge and the Microsoft login are unavailable until you enter your own keys in the settings (Services page). Ely.by and offline accounts work right away.
 
 ## Installation
 
