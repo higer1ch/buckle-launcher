@@ -75,6 +75,7 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
                "not fully supported on this Minecraft version.</span>"));
 
         m_ui->elyGroupBox->setCheckable(true);
+        m_ui->tlSkinCapeGroupBox->setCheckable(true);
         m_ui->consoleSettingsBox->setCheckable(true);
         m_ui->windowSizeGroupBox->setCheckable(true);
         m_ui->nativeWorkaroundsGroupBox->setCheckable(true);
@@ -165,6 +166,10 @@ void MinecraftSettingsWidget::loadSettings()
     // Ely.by patch
     m_ui->elyGroupBox->setChecked(m_instance == nullptr || settings->get("OverrideElySettings").toBool());
     m_ui->applyElyPatch->setCurrentIndex(settings->get("ElyPatchPreference").toInt());
+
+    // TLauncher skins
+    m_ui->tlSkinCapeGroupBox->setChecked(m_instance == nullptr || settings->get("OverrideTLSkinCape").toBool());
+    m_ui->tlSkinCapeCheckBox->setChecked(settings->get("TLSkinCapeEnabled").toBool());
 
     // Game Window
     m_ui->windowSizeGroupBox->setChecked(m_instance == nullptr || settings->get("OverrideWindow").toBool() ||
@@ -333,6 +338,18 @@ void MinecraftSettingsWidget::saveSettings()
             settings->set("ElyPatchPreference", m_ui->applyElyPatch->currentIndex());
         } else {
             settings->reset("ElyPatchPreference");
+        }
+
+        // TLauncher skins
+        bool tlSkinCape = m_instance == nullptr || m_ui->tlSkinCapeGroupBox->isChecked();
+
+        if (m_instance != nullptr)
+            settings->set("OverrideTLSkinCape", tlSkinCape);
+
+        if (tlSkinCape) {
+            settings->set("TLSkinCapeEnabled", m_ui->tlSkinCapeCheckBox->isChecked());
+        } else {
+            settings->reset("TLSkinCapeEnabled");
         }
 
         // Console

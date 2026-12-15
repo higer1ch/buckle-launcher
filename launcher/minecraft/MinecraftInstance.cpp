@@ -62,6 +62,7 @@
 #include "minecraft/launch/EnsureAvailableMemory.h"
 #include "minecraft/launch/EnsureOfflineLibraries.h"
 #include "minecraft/launch/ExtractNatives.h"
+#include "minecraft/launch/InstallTLSkinCape.h"
 #include "minecraft/launch/LauncherPartLaunch.h"
 #include "minecraft/launch/ModMinecraftJar.h"
 #include "minecraft/launch/PrintInstanceInfo.h"
@@ -243,6 +244,10 @@ void MinecraftInstance::loadSpecificSettings()
         // Ely-related options
         auto elySettings = m_settings->registerSetting("OverrideElySettings", false);
         m_settings->registerOverride(global_settings->getSetting("ElyPatchPreference"), elySettings);
+
+        // TLauncher skins
+        auto tlSkinCapeOverride = m_settings->registerSetting("OverrideTLSkinCape", false);
+        m_settings->registerOverride(global_settings->getSetting("TLSkinCapeEnabled"), tlSkinCapeOverride);
 
         auto envSetting = m_settings->registerSetting("OverrideEnv", false);
         m_settings->registerOverride(global_settings->getSetting("Env"), envSetting);
@@ -1199,6 +1204,9 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
     if (session->wantsElyPatch) {
         process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<ElyPatchTask>(this, runtimeContext(), mode)));
     }
+
+    // install, update or remove the TLauncher skin mod. Must run before libraries are downloaded and mods are scanned
+    process->appendStep(makeShared<InstallTLSkinCape>(pptr, this, session->launchMode != LaunchMode::Offline));
 
     // if we aren't in offline mode
     if (session->launchMode != LaunchMode::Offline) {

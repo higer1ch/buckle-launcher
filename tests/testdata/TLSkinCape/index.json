@@ -1,0 +1,12 @@
+{"additionalMods": [
+        {"name": "org.tlauncher:forge:1", "supports": ["Forge 1.20.1"], "requires": [],
+         "artifact": {"sha1": "b7df8fec6b076b9b1755754f03fde08349d221d1", "size": 1, "url": "http://example.com/forge.jar"}},
+        {"name": "org.tlauncher:fabric:1", "supports": ["Fabric 1.20.1", "Fabric 1.21.1"], "requires": [],
+         "artifact": {"sha1": "B17123EF439C622CA8D4038579BEBD7B6B7C4FEB", "size": 2, "url": "http://example.com/fabric.jar"}},
+        {"name": "org.tlauncher:new:1", "supports": ["Fabric 26.1"],
+         "requires": [{"name": "io.github.classgraph:classgraph:4.8.110",
+                       "artifact": {"sha1": "892977fc6be6d049afd057b673bd42cdd4d74d5e", "size": 3, "url": "http://example.com/cg.jar"}}],
+         "artifact": {"sha1": "183cbb2ffba9fa711c0cc9fb32154f4bf0679ba8", "size": 4, "url": "http://example.com/new.jar"}},
+        {"name": "org.tlauncher:unsafe:1", "supports": ["Fabric 1.16.5"], "requires": [],
+         "artifact": {"sha1": "", "size": 5, "url": "http://example.com/unsafe.jar"}}
+    ]}

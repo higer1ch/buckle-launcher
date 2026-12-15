@@ -768,6 +768,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         // Ely settings
         m_settings->registerSetting("ElyPatchPreference", 1);
 
+        // TLauncher skins
+        m_settings->registerSetting("TLSkinCapeEnabled", false);
+
         // Native library workarounds
         m_settings->registerSetting("UseNativeOpenAL", false);
         m_settings->registerSetting("CustomOpenALPath", "");

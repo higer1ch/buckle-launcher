@@ -291,6 +291,10 @@ set(MINECRAFT_SOURCES
     minecraft/launch/PrintInstanceInfo.h
     minecraft/launch/ReconstructAssets.cpp
     minecraft/launch/ReconstructAssets.h
+    minecraft/launch/InstallTLSkinCape.cpp
+    minecraft/launch/InstallTLSkinCape.h
+    minecraft/TLSkinCape.cpp
+    minecraft/TLSkinCape.h
     minecraft/launch/ScanModFolders.cpp
     minecraft/launch/ScanModFolders.h
     minecraft/launch/VerifyJavaInstall.cpp

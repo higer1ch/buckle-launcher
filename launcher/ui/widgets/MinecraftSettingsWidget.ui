@@ -112,6 +112,25 @@
             </widget>
            </item>
            <item>
+            <widget class="QGroupBox" name="tlSkinCapeGroupBox">
+             <property name="title">
+              <string>TLauncher skins</string>
+             </property>
+             <layout class="QVBoxLayout" name="tlSkinCapeLayout">
+              <item>
+               <widget class="QCheckBox" name="tlSkinCapeCheckBox">
+                <property name="toolTip">
+                 <string>Downloads the TLSkinCape mod from TLauncher's servers and keeps it up to date. Works with Fabric, Quilt and Forge.</string>
+                </property>
+                <property name="text">
+                 <string>&amp;Install the TLauncher skin mod automatically</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
             <widget class="QGroupBox" name="windowSizeGroupBox">
              <property name="enabled">
               <bool>true</bool>
