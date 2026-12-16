@@ -35,6 +35,9 @@
  */
 
 #include "VersionListView.h"
+
+#include "ui/prettyview/PixelStyle.h"
+#include "ui/prettyview/ScreenHost.h"
 #include <QApplication>
 #include <QDrag>
 #include <QHeaderView>
@@ -156,6 +159,13 @@ void VersionListView::paintInfoLabel(QPaintEvent* event) const
 
     // check if we are allowed to draw in our area
     if (!event->rect().intersects(wrapRect)) {
+        return;
+    }
+
+    if (ScreenHost::showing(this)) {
+        painter.setFont(PixelStyle::pixelFont(16));
+        painter.setPen(PixelStyle::DIM);
+        painter.drawText(innerBounds, Qt::AlignCenter | Qt::TextWordWrap, emptyString);
         return;
     }
 

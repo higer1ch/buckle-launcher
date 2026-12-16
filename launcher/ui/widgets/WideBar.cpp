@@ -87,6 +87,16 @@ void WideBar::addSeparator()
     m_entries.push_back(entry);
 }
 
+QList<QAction*> WideBar::buttonActions() const
+{
+    QList<QAction*> actions;
+    for (const auto& entry : m_entries) {
+        if (entry.type == BarEntry::Type::Action && entry.bar_action->isVisible())
+            actions << entry.menu_action;
+    }
+    return actions;
+}
+
 auto WideBar::getMatching(QAction* act) -> QList<BarEntry>::iterator
 {
     auto iter = std::find_if(m_entries.begin(), m_entries.end(), [act](BarEntry const& entry) { return entry.menu_action == act; });

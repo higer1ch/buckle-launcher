@@ -137,6 +137,7 @@
 #include "MMCTime.h"
 
 #include "ui/prettyview/PrettyView.h"
+#include "ui/prettyview/ScreenHost.h"
 
 namespace {
 QString profileInUseFilter(const QString& profile, bool used)
@@ -657,6 +658,7 @@ void MainWindow::createPrettyView()
     m_prettyView = new PrettyView(proxymodel, view->selectionModel(), ui->centralWidget);
     m_prettyView->hide();
     ui->horizontalLayout->addWidget(m_prettyView);
+    m_screens = new ScreenHost(this);
 
     // shortcuts only work while the widget of their action is visible, and the toolbars are not
     for (auto* menu : { ui->fileMenu, ui->editMenu, ui->helpMenu }) {
@@ -731,6 +733,8 @@ void MainWindow::applyViewMode()
         createPrettyView();
     if (m_prettyView)
         m_prettyView->setCatVisible(APPLICATION->settings()->get("PrettyCat").toBool());
+    if (m_screens)
+        m_screens->setCatching(pretty);
     if (pretty == m_prettyMode)
         return;
 
@@ -1774,6 +1778,10 @@ void MainWindow::on_actionViewSelectedInstFolder_triggered()
 
 void MainWindow::closeEvent(QCloseEvent* event)
 {
+    if (m_screens && !m_screens->closeAll()) {
+        event->ignore();
+        return;
+    }
     // Save the window state and geometry.
     APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(toolbarState().toBase64()));
     APPLICATION->settings()->set("MainWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));

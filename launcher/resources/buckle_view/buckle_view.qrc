@@ -3,10 +3,16 @@
         <file>BucklePixel.ttf</file>
         <file>belt.png</file>
         <file>cat.png</file>
+        <file>check.png</file>
+        <file>down.png</file>
         <file>leather.png</file>
+        <file>left.png</file>
+        <file>partial.png</file>
         <file>play.png</file>
         <file>play-hover.png</file>
+        <file>right.png</file>
         <file>stop.png</file>
         <file>strap.png</file>
+        <file>up.png</file>
     </qresource>
 </RCC>

@@ -147,9 +147,31 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     connect(m_container, &PageContainer::selectedPageChanged, this, &NewInstanceDialog::selectedPageChanged);
 }
 
+void NewInstanceDialog::embed()
+{
+    ui->verticalLayout->setContentsMargins(0, 0, 0, 0);
+    ui->verticalLayout->setSpacing(0);
+    ui->verticalLayout->removeWidget(ui->line);
+    ui->verticalLayout->addWidget(ui->line);
+
+    auto* row = new QHBoxLayout;
+    row->setContentsMargins(12, 8, 12, 8);
+    row->setSpacing(8);
+    ui->iconButton->setIconSize({ 32, 32 });
+    ui->iconButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    row->addWidget(ui->iconButton);
+    row->addWidget(ui->nameLabel);
+    row->addWidget(ui->instNameTextBox, 3);
+    row->addWidget(ui->groupLabel);
+    row->addWidget(ui->groupBox, 2);
+    row->addWidget(m_buttons);
+    ui->verticalLayout->addLayout(row);
+}
+
 void NewInstanceDialog::reject()
 {
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow())
+        APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
 
     // This is just so that the pages get the close() call and can react to it, if needed.
     m_container->prepareToClose();
@@ -159,7 +181,8 @@ void NewInstanceDialog::reject()
 
 void NewInstanceDialog::accept()
 {
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow())
+        APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
     importIconNow();
 
     // This is just so that the pages get the close() call and can react to it, if needed.
@@ -321,7 +344,8 @@ void NewInstanceDialog::importIconNow()
         InstIconKey = importIconName.mid(0, importIconName.lastIndexOf('.'));
         importIcon = false;
     }
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow())
+        APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
 }
 
 void NewInstanceDialog::selectedPageChanged(BasePage* previous, BasePage* selected)

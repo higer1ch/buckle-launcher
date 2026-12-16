@@ -62,6 +62,7 @@ class KonamiCode;
 class InstanceTask;
 class LabeledToolButton;
 class PrettyView;
+class ScreenHost;
 
 namespace Ui {
 class MainWindow;
@@ -250,6 +251,7 @@ class MainWindow : public QMainWindow {
     InstanceView* view = nullptr;
     InstanceProxyModel* proxymodel = nullptr;
     PrettyView* m_prettyView = nullptr;
+    ScreenHost* m_screens = nullptr;
     bool m_prettyMode = false;
     QByteArray m_simpleViewState;
     QToolButton* newsLabel = nullptr;

@@ -262,7 +262,7 @@ void WorldListPage::on_actionData_Packs_triggered()
     dialog->setAttribute(Qt::WA_DeleteOnClose);
 
     connect(dialog, &QDialog::finished, this,
-            [dialog]() { APPLICATION->settings()->set("DataPackDownloadGeometry", dialog->saveGeometry().toBase64()); });
+            [dialog]() { if (dialog->isWindow()) APPLICATION->settings()->set("DataPackDownloadGeometry", dialog->saveGeometry().toBase64()); });
 
     dialog->open();
 }

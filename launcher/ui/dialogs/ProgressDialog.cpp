@@ -110,6 +110,8 @@ void ProgressDialog::updateSize(bool recenterParent)
     QSize minSize = QSize(480, minHeight);
 
     setMinimumSize(minSize);
+    if (!isWindow() && parentWidget())
+        return;  // inside the main window, which takes care of the place
     adjustSize();
 
     QSize newSize = this->size();

@@ -78,6 +78,7 @@
 #include "ui/dialogs/CustomMessageBox.h"
 
 #include "ui/pagedialog/PageDialog.h"
+#include "ui/prettyview/ScreenHost.h"
 
 #include "ui/themes/ThemeManager.h"
 
@@ -1660,7 +1661,9 @@ void Application::controllerFinished()
     const bool wasSuccessful = controller->wasSuccessful();
     // on success, do...
     if (wasSuccessful && controller->instance()->settings()->get("AutoCloseConsole").toBool()) {
-        if (extras.window) {
+        // a screen inside the main window stays if something above it waits for an answer
+        auto* screens = ScreenHost::showing(extras.window);
+        if (extras.window && (!screens || screens->isOnTop(extras.window))) {
             QMetaObject::invokeMethod(extras.window, &QWidget::close, Qt::QueuedConnection);
         }
     }
@@ -1749,8 +1752,13 @@ InstanceWindow* Application::showInstanceWindow(BaseInstance* instance, QString 
         }
 #endif
 
-        window->raise();
-        window->activateWindow();
+        if (auto* screens = ScreenHost::showing(window)) {
+            screens->activate(window);
+            showMainWindow();
+        } else {
+            window->raise();
+            window->activateWindow();
+        }
     } else {
         window = new InstanceWindow(instance);
         m_openWindows++;
@@ -1781,6 +1789,12 @@ void Application::on_windowClose()
     auto mainWindow = qobject_cast<MainWindow*>(sender());
     if (mainWindow) {
         m_mainWindow = nullptr;
+        // the game goes on without this window
+        QMutexLocker locker(&m_instanceExtrasMutex);
+        for (auto& [id, extras] : m_instanceExtras) {
+            if (extras.controller && !extras.window)
+                extras.controller->setParentWidget(nullptr);
+        }
     }
     auto logWindow = qobject_cast<ViewLogWindow*>(sender());
     if (logWindow) {

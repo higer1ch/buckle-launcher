@@ -40,6 +40,9 @@ class WideBar : public QToolBar {
 
     void removeAction(QAction* action);
 
+    /// What the buttons of the bar do, in their order
+    QList<QAction*> buttonActions() const;
+
    private:
     struct BarEntry {
         enum class Type { None, Action, Separator, Spacer } type = Type::None;

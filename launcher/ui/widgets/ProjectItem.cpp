@@ -1,5 +1,8 @@
 #include "ProjectItem.h"
 
+#include "ui/prettyview/PixelStyle.h"
+#include "ui/prettyview/ScreenHost.h"
+
 #include <QApplication>
 
 #include <QDebug>
@@ -93,10 +96,14 @@ void ProjectItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
             title = tr("%1 [installed]").arg(title);
         }
 
-        font.setPointSize(font.pointSize() + 2);
+        if (font.pointSize() > 0)  // it isn't set if the size is in pixels
+            font.setPointSize(font.pointSize() + 2);
         painter->setFont(font);
 
         title_height = QFontMetrics(font).height();
+
+        if (ScreenHost::showing(opt.widget))
+            title = QFontMetrics(font).elidedText(title, Qt::ElideRight, remaining_width);
 
         // On the top, aligned to the left after the icon
         painter->drawText(rect.x(), rect.y() + title_height, title);
@@ -105,6 +112,8 @@ void ProjectItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
     }
 
     {  // Description painting
+        if (!isSelected && ScreenHost::showing(opt.widget))
+            painter->setPen(PixelStyle::DIM);
         auto description = index.data(UserDataTypes::DESCRIPTION).toString().simplified();
 
         QTextLayout text_layout(description, opt.font);

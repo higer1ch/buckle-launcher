@@ -61,6 +61,9 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
 
     void updateDialogState();
 
+    /// Adapts to the place inside the main window: the name, the group and the button become a row at the bottom
+    void embed();
+
     void setSuggestedPack(const QString& name = QString(), InstanceTask* task = nullptr);
     void setSuggestedPack(const QString& name, QString version, InstanceTask* task = nullptr);
     void setSuggestedIconFromFile(const QString& path, const QString& name);

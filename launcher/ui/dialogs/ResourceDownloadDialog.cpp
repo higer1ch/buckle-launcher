@@ -89,7 +89,7 @@ ResourceDownloadDialog::ResourceDownloadDialog(QWidget* parent, ResourceFolderMo
 
 void ResourceDownloadDialog::accept()
 {
-    if (!geometrySaveKey().isEmpty()) {
+    if (isWindow() && !geometrySaveKey().isEmpty()) {
         APPLICATION->settings()->set(geometrySaveKey(), QString::fromUtf8(saveGeometry().toBase64()));
     }
 
@@ -111,7 +111,7 @@ void ResourceDownloadDialog::reject()
         }
     }
 
-    if (!geometrySaveKey().isEmpty()) {
+    if (isWindow() && !geometrySaveKey().isEmpty()) {
         APPLICATION->settings()->set(geometrySaveKey(), QString::fromUtf8(saveGeometry().toBase64()));
     }
 

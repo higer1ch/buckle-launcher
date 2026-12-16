@@ -18,6 +18,8 @@
 
 #include "HintOverrideProxyStyle.h"
 
+#include "ui/prettyview/ScreenHost.h"
+
 HintOverrideProxyStyle::HintOverrideProxyStyle(QStyle* style) : QProxyStyle(style)
 {
     setObjectName(baseStyle()->objectName());
@@ -36,6 +38,10 @@ int HintOverrideProxyStyle::styleHint(QStyle::StyleHint hint,
 
     if (hint == QStyle::SH_Slider_PageSetButtons)
         return Qt::RightButton;
+
+    // the underlines are too rough for the pixel font
+    if (hint == QStyle::SH_UnderlineShortcut && ScreenHost::showing(widget))
+        return 0;
 
     return QProxyStyle::styleHint(hint, option, widget, returnData);
 }

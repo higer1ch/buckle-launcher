@@ -78,6 +78,7 @@ InstanceWindow::InstanceWindow(BaseInstance* instance, QWidget* parent) : QMainW
         horizontalLayout->setContentsMargins(0, 0, 6, 6);
 
         auto btnHelp = new QPushButton(this);
+        m_helpButton = btnHelp;
         btnHelp->setText(tr("Help"));
         horizontalLayout->addWidget(btnHelp);
         connect(btnHelp, &QPushButton::clicked, m_container, &PageContainer::help);
@@ -154,6 +155,10 @@ void InstanceWindow::updateButtons()
 {
     m_launchButton->setEnabled(m_instance->canLaunch());
     m_killButton->setEnabled(m_instance->isRunning());
+    if (m_embedded) {
+        m_launchButton->setVisible(!m_instance->isRunning());
+        m_killButton->setVisible(m_instance->isRunning());
+    }
 
     QMenu* launchMenu = m_launchButton->menu();
     if (launchMenu)
@@ -162,6 +167,25 @@ void InstanceWindow::updateButtons()
         launchMenu = new QMenu(this);
     m_instance->populateLaunchMenu(launchMenu);
     m_launchButton->setMenu(launchMenu);
+}
+
+PageContainer* InstanceWindow::embed()
+{
+    m_embedded = true;
+    setWindowTitle(m_instance->name());
+    m_helpButton->hide();
+    m_closeButton->hide();
+    m_launchButton->setProperty("buckle", "primary");
+    m_launchButton->setText(tr("&Launch").remove('&'));
+    m_killButton->setText(tr("Stop"));
+    m_killButton->setProperty("buckle", "danger");
+    updateButtons();
+    return m_container;
+}
+
+QList<QWidget*> InstanceWindow::headerButtons() const
+{
+    return { m_launchButton, m_killButton };
 }
 
 void InstanceWindow::instanceLaunchTaskChanged(LaunchTask* proc)
@@ -189,8 +213,10 @@ void InstanceWindow::closeEvent(QCloseEvent* event)
         return;
     }
 
-    APPLICATION->settings()->set("ConsoleWindowState", QString::fromUtf8(saveState().toBase64()));
-    APPLICATION->settings()->set("ConsoleWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (!m_embedded) {
+        APPLICATION->settings()->set("ConsoleWindowState", QString::fromUtf8(saveState().toBase64()));
+        APPLICATION->settings()->set("ConsoleWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    }
     emit isClosing();
     event->accept();
 }

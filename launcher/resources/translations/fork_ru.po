@@ -290,3 +290,67 @@ msgstr "Сидит справа за ремнём, а пока игра запу
 msgctxt "AppearanceWidget"
 msgid "Replaces the toolbars with a leather belt and a big play button. Instances, groups and accounts stay the same."
 msgstr "Вместо панелей — кожаный ремень и большая кнопка «Играть». Сборки, группы и аккаунты те же."
+
+msgctxt "ScreenHost"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "ScreenHost"
+msgid "Go back (Esc)"
+msgstr "Вернуться назад (Esc)"
+
+msgctxt "ScreenHost"
+msgid "Help"
+msgstr "Справка"
+
+msgctxt "ScreenHost"
+msgid "Settings"
+msgstr "Параметры"
+
+msgctxt "ScreenHost"
+msgid "Add instance"
+msgstr "Добавить сборку"
+
+msgctxt "ScreenHost"
+msgid "Yes"
+msgstr "Да"
+
+msgctxt "ScreenHost"
+msgid "No"
+msgstr "Нет"
+
+msgctxt "ScreenHost"
+msgid "OK"
+msgstr "ОК"
+
+msgctxt "ScreenHost"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "ScreenHost"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "ScreenHost"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ScreenHost"
+msgid "Retry"
+msgstr "Повторить"
+
+msgctxt "ScreenHost"
+msgid "Ignore"
+msgstr "Пропустить"
+
+msgctxt "ScreenHost"
+msgid "Skip"
+msgstr "Пропустить"
+
+msgctxt "ActionStrip"
+msgid "More"
+msgstr "Ещё"
+
+msgctxt "InstanceWindow"
+msgid "Stop"
+msgstr "Остановить"

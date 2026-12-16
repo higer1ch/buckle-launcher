@@ -65,6 +65,10 @@ class InstanceWindow : public QMainWindow, public BasePageContainer {
     // save all settings and changes (prepare for launch)
     bool saveAll();
 
+    /// Adapts to the place inside the main window, where the header has the buttons
+    PageContainer* embed();
+    QList<QWidget*> headerButtons() const;
+
     // request closing the window (from a page)
     bool requestClose() override;
 
@@ -90,4 +94,6 @@ class InstanceWindow : public QMainWindow, public BasePageContainer {
     QPushButton* m_closeButton = nullptr;
     QToolButton* m_launchButton = nullptr;
     QPushButton* m_killButton = nullptr;
+    QPushButton* m_helpButton = nullptr;
+    bool m_embedded = false;
 };

@@ -20,6 +20,8 @@
 #include <QScrollBar>
 #include <QStyledItemDelegate>
 
+#include "ui/prettyview/PixelStyle.h"
+
 class BasePage;
 const int pageIconSize = 24;
 
@@ -31,6 +33,29 @@ class PageViewDelegate : public QStyledItemDelegate {
         QSize size = QStyledItemDelegate::sizeHint(option, index);
         size.setHeight(qMax(size.height(), 32));
         return size;
+    }
+};
+
+/// A page in the list of a screen inside the main window
+class PixelPageDelegate : public QStyledItemDelegate {
+   public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex&) const override { return { 100, 36 }; }
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+    {
+        using namespace PixelStyle;
+        const QRect& r = option.rect;
+        painter->save();
+        painter->setFont(pixelFont(16));
+        if (option.state & QStyle::State_Selected) {
+            painter->fillRect(r, LEATHER);
+            drawStitches(*painter, r);
+        } else if (option.state & QStyle::State_MouseOver) {
+            painter->fillRect(r, SIDE_HOVER);
+        }
+        index.data(Qt::DecorationRole).value<QIcon>().paint(painter, QRect(r.left() + 10, r.top() + 6, pageIconSize, pageIconSize));
+        drawPixelText(*painter, r.adjusted(43, 0, -8, 0), Qt::AlignLeft | Qt::AlignVCenter, index.data().toString(), CREAM);
+        painter->restore();
     }
 };
 

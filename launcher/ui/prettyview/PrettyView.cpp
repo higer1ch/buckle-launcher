@@ -24,7 +24,6 @@
 #include <QDragEnterEvent>
 #include <QDir>
 #include <QFile>
-#include <QFontDatabase>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QImageReader>
@@ -51,17 +50,11 @@
 #include "MMCTime.h"
 #include "settings/Setting.h"
 #include "settings/SettingsObject.h"
+#include "ui/prettyview/PixelStyle.h"
+
+using namespace PixelStyle;
 
 namespace {
-
-const QColor SIDE(0x1f, 0x19, 0x15);
-const QColor SIDE_HOVER(0x2a, 0x21, 0x1b);
-const QColor CREAM(0xf1, 0xee, 0xe2);
-const QColor DIM(0xb3, 0xa7, 0x97);
-const QColor TAN(0xb9, 0x8a, 0x5c);
-const QColor LEATHER(0x6f, 0x42, 0x26);
-const QColor DARK_LEATHER(0x24, 0x13, 0x0b);
-const QColor SHADOW(0, 0, 0, 150);
 
 enum Roles {
     IdRole = Qt::UserRole,  // instance id, empty for group headers
@@ -71,50 +64,6 @@ enum Roles {
     CountRole,
     MarkedRole,  // the selected instance, or a collapsed group that contains it
 };
-
-/// The font is 8 pixels high, so only multiples of 8 look sharp
-QFont pixelFont(int size)
-{
-    static const QString family = [] {
-        const int id = QFontDatabase::addApplicationFont(":/buckle_view/BucklePixel.ttf");
-        const auto families = QFontDatabase::applicationFontFamilies(id);
-        return families.isEmpty() ? QString() : families.first();
-    }();
-    QFont font;
-    if (!family.isEmpty())
-        font.setFamilies({ family, QFont().family() });
-    font.setPixelSize(size);
-    return font;
-}
-
-/// Text with a hard shadow, as in the game
-void drawPixelText(QPainter& p, const QRect& rect, int flags, const QString& text, const QColor& color, const QColor& shadow = SHADOW)
-{
-    const QFontMetrics metrics(p.font());
-    const QString shown = metrics.elidedText(text, Qt::ElideRight, rect.width());
-    const int offset = qMax(1, p.font().pixelSize() / 8);
-    p.setPen(shadow);
-    p.drawText(rect.translated(offset, offset), flags | Qt::TextSingleLine, shown);
-    p.setPen(color);
-    p.drawText(rect, flags | Qt::TextSingleLine, shown);
-}
-
-QPixmap scaled(const QString& name, int factor)
-{
-    const QPixmap pixmap(":/buckle_view/" + name);
-    return pixmap.scaled(pixmap.size() * factor, Qt::IgnoreAspectRatio, Qt::FastTransformation);
-}
-
-void drawStitches(QPainter& p, const QRect& rect)
-{
-    p.save();
-    QPen pen(QColor(0xb9, 0x8a, 0x5c, 0x80), 2);
-    pen.setDashPattern({ 4, 2 });
-    pen.setCapStyle(Qt::FlatCap);
-    p.setPen(pen);
-    p.drawRect(rect.adjusted(5, 5, -5, -5));
-    p.restore();
-}
 
 /// "1.21.1, NeoForge". Read from the file directly: loading the component list of every instance would be slow.
 QString versionText(BaseInstance* instance)

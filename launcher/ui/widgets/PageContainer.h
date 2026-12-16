@@ -92,9 +92,14 @@ class PageContainer : public QWidget, public BasePageContainer {
 
     void hidePageList() { m_pageList->hide(); }
 
+    /// Look inside the main window: the header of the screen shows the name of the page instead of this widget
+    void setEmbedded();
+    QString headerText() const;
+
    private:
     void createUI();
     void retranslate();
+    void setHeaderText(const QString& text);
 
    public slots:
     void help();
@@ -102,6 +107,7 @@ class PageContainer : public QWidget, public BasePageContainer {
    signals:
     /** Emitted when the currently selected page is changed */
     void selectedPageChanged(BasePage* previous, BasePage* selected);
+    void headerChanged(const QString& text);
 
    private slots:
     void currentChanged(const QModelIndex& current);

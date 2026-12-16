@@ -290,3 +290,67 @@ msgstr "Сидить праворуч за ременем, а поки гра з
 msgctxt "AppearanceWidget"
 msgid "Replaces the toolbars with a leather belt and a big play button. Instances, groups and accounts stay the same."
 msgstr "Замість панелей — шкіряний ремінь і велика кнопка «Грати». Збірки, групи та облікові записи ті самі."
+
+msgctxt "ScreenHost"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "ScreenHost"
+msgid "Go back (Esc)"
+msgstr "Повернутися назад (Esc)"
+
+msgctxt "ScreenHost"
+msgid "Help"
+msgstr "Довідка"
+
+msgctxt "ScreenHost"
+msgid "Settings"
+msgstr "Параметри"
+
+msgctxt "ScreenHost"
+msgid "Add instance"
+msgstr "Додати збірку"
+
+msgctxt "ScreenHost"
+msgid "Yes"
+msgstr "Так"
+
+msgctxt "ScreenHost"
+msgid "No"
+msgstr "Ні"
+
+msgctxt "ScreenHost"
+msgid "OK"
+msgstr "ОК"
+
+msgctxt "ScreenHost"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "ScreenHost"
+msgid "Close"
+msgstr "Закрити"
+
+msgctxt "ScreenHost"
+msgid "Abort"
+msgstr "Перервати"
+
+msgctxt "ScreenHost"
+msgid "Retry"
+msgstr "Повторити"
+
+msgctxt "ScreenHost"
+msgid "Ignore"
+msgstr "Пропустити"
+
+msgctxt "ScreenHost"
+msgid "Skip"
+msgstr "Пропустити"
+
+msgctxt "ActionStrip"
+msgid "More"
+msgstr "Ще"
+
+msgctxt "InstanceWindow"
+msgid "Stop"
+msgstr "Зупинити"

@@ -1191,8 +1191,14 @@ SET(LAUNCHER_SOURCES
     ui/widgets/JavaSettingsWidget.cpp
 
     # GUI - pretty view of the main window
+    ui/prettyview/ActionStrip.cpp
+    ui/prettyview/ActionStrip.h
+    ui/prettyview/PixelStyle.cpp
+    ui/prettyview/PixelStyle.h
     ui/prettyview/PrettyView.cpp
     ui/prettyview/PrettyView.h
+    ui/prettyview/ScreenHost.cpp
+    ui/prettyview/ScreenHost.h
 
     # GUI - instance group view
     ui/instanceview/InstanceProxyModel.cpp

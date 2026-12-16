@@ -39,12 +39,16 @@
 #include "BuildConfig.h"
 #include "PageContainer_p.h"
 
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QHeaderView>
 #include <QListView>
+#include <QMainWindow>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSortFilterProxyModel>
 #include <QStackedLayout>
 #include <QStyledItemDelegate>
@@ -53,7 +57,10 @@
 
 #include "settings/SettingsObject.h"
 
+#include "ui/prettyview/ActionStrip.h"
 #include "ui/widgets/IconLabel.h"
+#include "ui/widgets/ModListView.h"
+#include "ui/widgets/WideBar.h"
 
 #include "Application.h"
 #include "DesktopServices.h"
@@ -95,7 +102,7 @@ PageContainer::PageContainer(BasePageProvider* pageProvider, QString defaultId, 
         counter++;
         page->updateExtraInfo = [this](const QString& id, const QString& info) {
             if (m_currentPage && id == m_currentPage->id()) {
-                m_header->setText(m_currentPage->displayName() + info);
+                setHeaderText(m_currentPage->displayName() + info);
             }
         };
     }
@@ -196,7 +203,7 @@ void PageContainer::createUI()
 void PageContainer::retranslate()
 {
     if (m_currentPage) {
-        m_header->setText(m_currentPage->displayName());
+        setHeaderText(m_currentPage->displayName());
     }
 
     for (auto* page : m_model->pages()) {
@@ -219,6 +226,120 @@ void PageContainer::useSidebarStyle(bool sidebar)
     m_pageList->setProperty("_kde_side_panel_view", sidebar);
 }
 
+void PageContainer::setHeaderText(const QString& text)
+{
+    m_header->setText(text);
+    emit headerChanged(text);
+}
+
+QString PageContainer::headerText() const
+{
+    return m_header->text();
+}
+
+void PageContainer::setEmbedded()
+{
+    m_header->hide();
+    m_pageList->setObjectName("pageList");
+    m_pageList->setItemDelegate(new PixelPageDelegate(m_pageList));
+    m_pageList->setMouseTracking(true);
+    m_pageList->setFixedWidth(268);
+    m_layout->setSpacing(0);
+    // the list takes the whole height, the page and its buttons get margins
+    m_layout->removeWidget(m_pageList);
+    m_layout->addWidget(m_pageList, 0, 0, 4, 1);
+    m_layout->removeItem(m_pageStack);
+    m_layout->addLayout(m_pageStack, 1, 2);
+    if (auto* buttons = m_layout->itemAtPosition(2, 1)) {
+        m_layout->removeItem(buttons);
+        m_layout->addItem(buttons, 2, 2);
+    }
+    m_layout->setColumnStretch(1, 0);
+    m_layout->setColumnStretch(2, 1);
+    m_layout->setColumnMinimumWidth(1, 12);
+    m_layout->setColumnMinimumWidth(3, 12);
+    m_layout->setRowMinimumHeight(0, 12);
+    m_layout->setRowMinimumHeight(3, 12);
+    m_layout->setRowStretch(1, 1);
+    setFocusProxy(m_pageList);
+
+    for (auto* page : m_model->pages()) {
+        auto* widget = dynamic_cast<QWidget*>(page);
+        if (page->id() == "appearance-settings") {
+            // the only long page that can't be scrolled by itself
+            const int current = m_pageStack->currentIndex();
+            auto* area = new QScrollArea(this);
+            area->setWidgetResizable(true);
+            m_pageStack->removeWidget(widget);
+            area->setWidget(widget);
+            m_pageStack->insertWidget(page->stackIndex, area);
+            m_pageStack->setCurrentIndex(current);
+            new TextWrapper(area);
+        }
+        // a column of buttons would leave too little room for the list
+        if (auto* window = qobject_cast<QMainWindow*>(widget)) {
+            if (auto* bar = window->findChild<WideBar*>(QString(), Qt::FindDirectChildrenOnly)) {
+                bar->hide();
+                window->setMenuWidget(new ActionStrip(bar->buttonActions(), window));
+            }
+            if (auto* list = window->findChild<ModListView*>()) {
+                // the check box and the icon are narrower than a usual column
+                for (int i = 0; i < 2; i++) {
+                    if (list->header()->sectionResizeMode(i) == QHeaderView::Interactive && list->header()->sectionSize(i) == 100)
+                        list->header()->resizeSection(i, 76);
+                }
+            }
+        }
+        // its text is longer than the column of the versions
+        if (auto* button = widget->findChild<QPushButton*>("resourceSelectionButton")) {
+            for (auto* grid : widget->findChildren<QGridLayout*>()) {
+                const int index = grid->indexOf(button);
+                if (index < 0)
+                    continue;
+                int r, c, rows, columns;
+                grid->getItemPosition(index, &r, &c, &rows, &columns);
+                grid->removeWidget(button);
+                grid->addWidget(button, r, 0, 1, c + 1, Qt::AlignRight);
+            }
+        }
+        for (auto* area : widget->findChildren<QScrollArea*>())
+            new TextWrapper(area);
+        // rows of switches and buttons, as those over a log, are longer than the page may be
+        for (auto* row : widget->findChildren<QHBoxLayout*>()) {
+            int switches = 0, buttons = 0, others = 0;
+            for (int i = 0; i < row->count(); i++) {
+                auto* item = row->itemAt(i);
+                if (qobject_cast<QCheckBox*>(item->widget()))
+                    switches++;
+                else if (qobject_cast<QPushButton*>(item->widget()))
+                    buttons++;
+                else if (!item->spacerItem())
+                    others++;
+            }
+            if (others || switches + buttons < 2)
+                continue;
+            if (auto* grid = qobject_cast<QGridLayout*>(row->parent())) {
+                int r, c, rows, columns;
+                grid->getItemPosition(grid->indexOf(row), &r, &c, &rows, &columns);
+                bool alone = true;  // then it may take the room of all columns
+                for (int i = 0; i < grid->columnCount(); i++)
+                    alone = alone && (!grid->itemAtPosition(r, i) || grid->itemAtPosition(r, i) == row);
+                auto* wrapped = WrapLayout::from(row);
+                if (alone)
+                    grid->addLayout(wrapped, r, 0, rows, grid->columnCount());
+                else
+                    grid->addLayout(wrapped, r, c, rows, columns);
+            } else if (auto* box = qobject_cast<QBoxLayout*>(row->parent())) {
+                box->insertLayout(box->indexOf(row), WrapLayout::from(row));
+            }
+        }
+        for (auto* label : widget->findChildren<QLabel*>()) {
+            if (!label->wordWrap() && !label->buddy() && label->text().size() > 50)
+                label->setWordWrap(true);
+        }
+    }
+}
+
 void PageContainer::showPage(int row)
 {
     if (m_currentPage) {
@@ -231,11 +352,11 @@ void PageContainer::showPage(int row)
     }
     if (m_currentPage) {
         m_pageStack->setCurrentIndex(m_currentPage->stackIndex);
-        m_header->setText(m_currentPage->displayName());
+        setHeaderText(m_currentPage->displayName());
         m_currentPage->opened();
     } else {
         m_pageStack->setCurrentIndex(0);
-        m_header->setText(QString());
+        setHeaderText(QString());
     }
 }
 
