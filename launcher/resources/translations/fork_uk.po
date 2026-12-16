@@ -244,6 +244,14 @@ msgid "Background"
 msgstr "Тло"
 
 msgctxt "MainWindow"
+msgid "Instances: %1"
+msgstr "Збірок: %1"
+
+msgctxt "MainWindow"
+msgid "Add instance"
+msgstr "Додати збірку"
+
+msgctxt "MainWindow"
 msgid "Latest screenshot"
 msgstr "Останній знімок екрана"
 
@@ -278,6 +286,34 @@ msgstr "Введіть нову назву."
 msgctxt "AppearanceWidget"
 msgid "&Pretty main window"
 msgstr "&Гарний вигляд головного вікна"
+
+msgctxt "AppearanceWidget"
+msgid "C&olor of the pretty window:"
+msgstr "&Колір гарного вигляду:"
+
+msgctxt "PixelStyle"
+msgid "Brown leather"
+msgstr "Коричнева шкіра"
+
+msgctxt "PixelStyle"
+msgid "Black leather"
+msgstr "Чорна шкіра"
+
+msgctxt "PixelStyle"
+msgid "Blue"
+msgstr "Синя"
+
+msgctxt "PixelStyle"
+msgid "Burgundy"
+msgstr "Бордова"
+
+msgctxt "PixelStyle"
+msgid "Dark green"
+msgstr "Темно-зелена"
+
+msgctxt "PixelStyle"
+msgid "Violet"
+msgstr "Фіолетова"
 
 msgctxt "AppearanceWidget"
 msgid "Cat behind the belt"

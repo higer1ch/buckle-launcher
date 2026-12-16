@@ -228,10 +228,16 @@ class MainWindow : public QMainWindow {
 
     void createPrettyView();
     void updatePrettyView();
+    void updateBigCat();
+    void updatePalette();
     /// state of the toolbars of the simple view, also while they are hidden by the pretty view
     QByteArray toolbarState() const;
     void execContextMenu(const QPoint& globalPos, bool onInstance, const QString& group);
     void addBackgroundActions(QMenu* menu);
+    /// menus of the pretty view
+    void execPrettyInstanceMenu(const QPoint& globalPos);
+    void execPrettyGroupMenu(const QPoint& globalPos, const QString& group);
+    void showPrettyAccountMenu(const QPoint& globalPos);
     void instanceRenamed(const QString& before, const QString& after);
 
     void addInstance(const QString& url = QString(), const QMap<QString, QString>& extra_info = {});

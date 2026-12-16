@@ -244,6 +244,14 @@ msgid "Background"
 msgstr "Фон"
 
 msgctxt "MainWindow"
+msgid "Instances: %1"
+msgstr "Сборок: %1"
+
+msgctxt "MainWindow"
+msgid "Add instance"
+msgstr "Добавить сборку"
+
+msgctxt "MainWindow"
 msgid "Latest screenshot"
 msgstr "Последний скриншот"
 
@@ -278,6 +286,34 @@ msgstr "Введите новое название."
 msgctxt "AppearanceWidget"
 msgid "&Pretty main window"
 msgstr "&Красивый вид главного окна"
+
+msgctxt "AppearanceWidget"
+msgid "C&olor of the pretty window:"
+msgstr "&Цвет красивого вида:"
+
+msgctxt "PixelStyle"
+msgid "Brown leather"
+msgstr "Коричневая кожа"
+
+msgctxt "PixelStyle"
+msgid "Black leather"
+msgstr "Чёрная кожа"
+
+msgctxt "PixelStyle"
+msgid "Blue"
+msgstr "Синяя"
+
+msgctxt "PixelStyle"
+msgid "Burgundy"
+msgstr "Бордовая"
+
+msgctxt "PixelStyle"
+msgid "Dark green"
+msgstr "Тёмно-зелёная"
+
+msgctxt "PixelStyle"
+msgid "Violet"
+msgstr "Фиолетовая"
 
 msgctxt "AppearanceWidget"
 msgid "Cat behind the belt"

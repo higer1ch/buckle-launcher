@@ -29,6 +29,8 @@ class CatPainter : public QObject {
     CatPainter(const QString& path, QObject* parent = nullptr);
     virtual ~CatPainter() = default;
     void paint(QPainter*, const QRect&);
+    /// The picture that is shown now
+    QPixmap frame() const { return m_movie && m_movie->isValid() ? m_movie->currentPixmap() : m_image; }
 
    signals:
     void updateFrame();

@@ -10,6 +10,7 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QMainWindow>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
@@ -24,6 +25,7 @@
 #include "ui/dialogs/NewInstanceDialog.h"
 #include "ui/pagedialog/PageDialog.h"
 #include "ui/pages/BasePage.h"
+#include "ui/prettyview/PixelMenu.h"
 #include "ui/prettyview/PixelStyle.h"
 #include "ui/widgets/PageContainer.h"
 
@@ -56,22 +58,6 @@ void translateButtons(QWidget* window)
     }
 }
 
-/// Strip of leather with two seams
-void drawLeatherHeader(QPainter& p, const QRect& rect)
-{
-    static const QPixmap leather = scaled("leather.png", 4);
-    p.fillRect(rect, DARK_LEATHER);
-    p.drawTiledPixmap(rect, leather);
-    p.fillRect(rect, QColor(0, 0, 0, 70));
-    QPen pen(QColor(0xb9, 0x8a, 0x5c, 0xa0), 2);
-    pen.setDashPattern({ 4, 2 });
-    pen.setCapStyle(Qt::FlatCap);
-    p.setPen(pen);
-    p.drawLine(rect.left(), rect.top() + 3, rect.right(), rect.top() + 3);
-    p.drawLine(rect.left(), rect.bottom() - 4, rect.right(), rect.bottom() - 4);
-    p.fillRect(rect.left(), rect.bottom() - 1, rect.width(), 2, Qt::black);
-}
-
 /// Header of a screen: the part before the colon is the section, the rest is the page
 class ScreenHeader : public QWidget {
    public:
@@ -93,7 +79,7 @@ class ScreenHeader : public QWidget {
         p.setFont(pixelFont(16));
         QRect area = m_area->geometry();
         const int width = QFontMetrics(p.font()).horizontalAdvance(m_section);
-        drawPixelText(p, area, Qt::AlignLeft | Qt::AlignVCenter, m_section, m_page.isEmpty() ? CREAM : QColor(0xe0, 0xc3, 0x9c));
+        drawPixelText(p, area, Qt::AlignLeft | Qt::AlignVCenter, m_section, m_page.isEmpty() ? CREAM : LIGHT_TAN);
         if (area.width() > width)
             drawPixelText(p, area.adjusted(width, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter, m_page, CREAM);
     }
@@ -442,9 +428,8 @@ class ScreenLayer : public QWidget {
 ScreenHost::ScreenHost(QMainWindow* window) : QWidget(window), m_window(window)
 {
     setObjectName("screenHost");
-    setPalette(PixelStyle::palette());
     setFont(pixelFont(16));
-    setStyleSheet(PixelStyle::styleSheet());
+    updatePalette();
     hide();
     // sees all windows of the launcher, and the main window among them
     qApp->installEventFilter(this);
@@ -462,6 +447,14 @@ ScreenHost::~ScreenHost()
         }
     }
     m_layers.clear();
+}
+
+void ScreenHost::updatePalette()
+{
+    setPalette(PixelStyle::palette());
+    setStyleSheet(PixelStyle::styleSheet());
+    for (auto* widget : findChildren<QWidget*>())
+        widget->update();
 }
 
 ScreenHost* ScreenHost::showing(const QWidget* content)
@@ -490,6 +483,11 @@ bool ScreenHost::wants(const QWidget* window) const
 
 bool ScreenHost::eventFilter(QObject* object, QEvent* event)
 {
+    if (event->type() == QEvent::Polish || event->type() == QEvent::Show) {
+        // menus inside the screens
+        if (auto* menu = qobject_cast<QMenu*>(object); menu && showing(menu))
+            PixelMenu::dress(menu);
+    }
     if (event->type() == QEvent::Show && object->isWidgetType()) {
         // The window exists already but isn't on the screen yet. Once it is a child, there is nothing left to show.
         auto* widget = static_cast<QWidget*>(object);

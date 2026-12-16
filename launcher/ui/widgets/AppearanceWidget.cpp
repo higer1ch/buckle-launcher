@@ -40,6 +40,7 @@
 #include <DesktopServices.h>
 #include <QGraphicsOpacityEffect>
 #include "BuildConfig.h"
+#include "ui/prettyview/PixelStyle.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
 
@@ -58,6 +59,8 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     if (themesOnly) {
         m_ui->prettyViewCheckBox->hide();
         m_ui->prettyCatCheckBox->hide();
+        m_ui->paletteLabel->hide();
+        m_ui->paletteComboBox->hide();
         m_ui->catPackLabel->hide();
         m_ui->catPackComboBox->hide();
         m_ui->catPackFolder->hide();
@@ -74,6 +77,9 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     }
 
     connect(m_ui->prettyViewCheckBox, &QCheckBox::toggled, m_ui->prettyCatCheckBox, &QWidget::setEnabled);
+    connect(m_ui->prettyViewCheckBox, &QCheckBox::toggled, m_ui->paletteComboBox, &QWidget::setEnabled);
+    connect(m_ui->paletteComboBox, &QComboBox::activated, this,
+            [this] { APPLICATION->settings()->set("PrettyPalette", m_ui->paletteComboBox->currentData()); });
     connect(m_ui->fontSizeBox, &QSpinBox::valueChanged, this, &AppearanceWidget::updateConsolePreview);
     connect(m_ui->consoleFont, &QFontComboBox::currentFontChanged, this, &AppearanceWidget::updateConsolePreview);
 
@@ -127,6 +133,14 @@ void AppearanceWidget::loadSettings()
     m_ui->prettyViewCheckBox->setChecked(settings->get("PrettyMainWindow").toBool());
     m_ui->prettyCatCheckBox->setChecked(settings->get("PrettyCat").toBool());
     m_ui->prettyCatCheckBox->setEnabled(m_ui->prettyViewCheckBox->isChecked());
+    m_ui->paletteComboBox->clear();
+    for (const auto& palette : PixelStyle::palettes()) {
+        QPixmap sample(16, 16);
+        sample.fill(palette.sample);
+        m_ui->paletteComboBox->addItem(sample, palette.name, palette.id);
+    }
+    m_ui->paletteComboBox->setCurrentIndex(qMax(0, m_ui->paletteComboBox->findData(settings->get("PrettyPalette"))));
+    m_ui->paletteComboBox->setEnabled(m_ui->prettyViewCheckBox->isChecked());
     m_ui->catOpacitySlider->setValue(settings->get("CatOpacity").toInt());
 
     auto catFit = settings->get("CatFit").toString();

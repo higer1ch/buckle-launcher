@@ -34,11 +34,12 @@
 
 #include "Application.h"
 #include "settings/SettingsObject.h"
+#include "ui/prettyview/PixelStyle.h"
 
 ThemeManager::ThemeManager()
 {
     QIcon::setFallbackThemeName(QIcon::themeName());
-    QIcon::setThemeSearchPaths(QIcon::themeSearchPaths() << m_iconThemeFolder.path());
+    QIcon::setThemeSearchPaths(QIcon::themeSearchPaths() << m_iconThemeFolder.path() << PixelStyle::iconThemeFolder());
 
     themeDebugLog() << "Determining System Widget Theme...";
     const auto& style = QApplication::style();
@@ -248,7 +249,10 @@ void ThemeManager::setIconTheme(const QString& name)
         return;
     }
 
-    QIcon::setThemeName(name);
+    // the icons of the pretty view follow its palette
+    auto* settings = APPLICATION->settings();
+    PixelStyle::setCurrentPalette(settings->get("PrettyPalette").toString());
+    QIcon::setThemeName(name == "buckle" && settings->get("PrettyMainWindow").toBool() ? PixelStyle::iconThemeName() : name);
 }
 
 void ThemeManager::setApplicationTheme(const QString& name, bool initial)

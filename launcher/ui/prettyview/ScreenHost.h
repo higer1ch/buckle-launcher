@@ -28,6 +28,9 @@ class ScreenHost : public QWidget {
     /// Whether new windows should open inside. Those that are already inside stay there until they are closed.
     void setCatching(bool catching) { m_catching = catching; }
 
+    /// Call it after PixelStyle::setCurrentPalette()
+    void updatePalette();
+
     /// Brings an already opened screen to the front, below a question that waits for an answer
     void activate(QWidget* content);
     bool isOnTop(const QWidget* content) const;

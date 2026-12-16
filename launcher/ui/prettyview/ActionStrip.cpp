@@ -9,6 +9,8 @@
 #include <QScrollArea>
 #include <QToolButton>
 
+#include "ui/prettyview/PixelStyle.h"
+
 namespace {
 constexpr int SPACING = 6;
 constexpr int MAX_ROWS = 2;
@@ -24,7 +26,7 @@ ActionStrip::ActionStrip(const QList<QAction*>& actions, QWidget* parent) : QWid
         auto* button = new QToolButton(this);
         button->setToolButtonStyle(Qt::ToolButtonTextOnly);
         button->setFocusPolicy(Qt::TabFocus);
-        if (action->objectName().contains("Remove") || action->objectName().contains("Delete"))
+        if (PixelStyle::isDangerous(action))
             button->setProperty("buckle", "danger");
         else if (action->objectName().contains("Download"))
             button->setProperty("buckle", "primary");

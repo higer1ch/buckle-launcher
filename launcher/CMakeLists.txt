@@ -1193,6 +1193,8 @@ SET(LAUNCHER_SOURCES
     # GUI - pretty view of the main window
     ui/prettyview/ActionStrip.cpp
     ui/prettyview/ActionStrip.h
+    ui/prettyview/PixelMenu.cpp
+    ui/prettyview/PixelMenu.h
     ui/prettyview/PixelStyle.cpp
     ui/prettyview/PixelStyle.h
     ui/prettyview/PrettyView.cpp

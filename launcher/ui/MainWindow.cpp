@@ -136,6 +136,9 @@
 
 #include "MMCTime.h"
 
+#include "settings/Setting.h"
+#include "ui/prettyview/PixelMenu.h"
+#include "ui/prettyview/PixelStyle.h"
 #include "ui/prettyview/PrettyView.h"
 #include "ui/prettyview/ScreenHost.h"
 
@@ -147,6 +150,32 @@ QString profileInUseFilter(const QString& profile, bool used)
     } else {
         return profile;
     }
+}
+
+/// For the pretty view
+QString accountTypeText(const MinecraftAccountPtr& account)
+{
+    QString type;
+    switch (account->accountType()) {
+        case AccountType::MSA:
+            type = "Microsoft";
+            break;
+        case AccountType::Ely:
+            type = "Ely.by";
+            break;
+        case AccountType::Offline:
+            type = MainWindow::tr("Offline");
+            break;
+    }
+    if (account->displayName().startsWith(u'⚠'))
+        type = "⚠ " + type;
+    return type;
+}
+
+QIcon accountIcon(const MinecraftAccountPtr& account)
+{
+    const auto face = account ? account->getFace() : QPixmap();
+    return face.isNull() ? PixelStyle::icon("24x24/noaccount.png") : QIcon(face);
 }
 }  // namespace
 
@@ -538,6 +567,14 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
 
 void MainWindow::execContextMenu(const QPoint& globalPos, bool onInstance, const QString& group)
 {
+    if (m_prettyMode) {
+        if (onInstance)
+            execPrettyInstanceMenu(globalPos);
+        else
+            execPrettyGroupMenu(globalPos, group);
+        return;
+    }
+
     QList<QAction*> actions;
 
     QAction* actionSep = new QAction("", this);
@@ -585,22 +622,105 @@ void MainWindow::execContextMenu(const QPoint& globalPos, bool onInstance, const
             QAction* actionRenameGroup = new QAction(tr("&Rename group"), this);
             connect(actionRenameGroup, &QAction::triggered, this, [this, group] { renameGroup(group); });
             actions.append(actionRenameGroup);
-        } else if (m_prettyMode) {
-            // there are no toolbars in this view
-            QAction* separator = new QAction(this);
-            separator->setSeparator(true);
-            actions.append({ separator, ui->foldersMenu->menuAction(), ui->helpMenu->menuAction() });
         }
     }
     QMenu myMenu;
     myMenu.addActions(actions);
-    if (m_prettyMode && onInstance)
-        addBackgroundActions(myMenu.addMenu(tr("Background")));
     /*
     if (onInstance)
         myMenu.setEnabled(m_selectedInstance->canLaunch());
     */
     myMenu.exec(globalPos);
+}
+
+void MainWindow::execPrettyInstanceMenu(const QPoint& globalPos)
+{
+    QMenu menu;
+    menu.setStyleSheet(PixelStyle::menuStyleSheet());
+    const auto addSubmenu = [&menu](QAction* action, const QString& icon) {
+        auto* submenu = PixelMenu::addCopy(&menu, action->menu());
+        submenu->setTitle(action->text());
+        submenu->menuAction()->setEnabled(action->isEnabled());
+        PixelMenu::setIcon(submenu->menuAction(), icon);
+        return submenu;
+    };
+
+    addSubmenu(ui->actionLaunchInstance, "launch");
+    if (m_selectedInstance->isRunning())
+        menu.addAction(ui->actionKillInstance);
+    menu.addSeparator();
+    menu.addAction(ui->actionEditInstance);
+    menu.addAction(ui->actionViewSelectedInstFolder);
+    menu.addAction(ui->actionCopyInstance);
+    addSubmenu(ui->actionExportInstance, "export");
+    for (auto* action : { ui->actionExportInstanceMrPack, ui->actionExportInstanceFlamePack })
+        PixelMenu::setIcon(action, "export");
+    menu.addAction(ui->actionCreateInstanceShortcut);
+    menu.addSeparator();
+    menu.addAction(ui->actionRenameInstance);
+    menu.addAction(PixelMenu::setIcon(ui->actionChangeInstIcon, "star"));
+    menu.addAction(ui->actionChangeInstGroup);
+    auto* background = menu.addMenu(tr("Background"));
+    PixelMenu::dress(background);
+    PixelMenu::setIcon(background->menuAction(), "appearance");
+    addBackgroundActions(background);
+    menu.addSeparator();
+    menu.addAction(ui->actionDeleteInstance);
+
+    PixelMenu::setHeader(&menu, APPLICATION->icons()->getIcon(m_selectedInstance->iconKey()), m_selectedInstance->name(),
+                         PrettyView::versionText(m_selectedInstance));
+    menu.exec(globalPos);
+}
+
+void MainWindow::execPrettyGroupMenu(const QPoint& globalPos, const QString& group)
+{
+    QMenu menu;
+    menu.setStyleSheet(PixelStyle::menuStyleSheet());
+    const bool isGroup = !group.isEmpty();
+
+    auto* add = PixelMenu::setIcon(menu.addAction(tr("Add instance")), "new");
+    if (isGroup)
+        add->setData(QVariantMap{ { "group", group } });
+    connect(add, &QAction::triggered, this, &MainWindow::on_actionAddInstance_triggered);
+    if (isGroup) {
+        PixelMenu::setIcon(menu.addAction(tr("&Rename group"), this, [this, group] { renameGroup(group); }), "rename");
+        menu.addSeparator();
+        auto* remove = menu.addAction(tr("&Delete group"), this, [this, group] { deleteGroup(group); });
+        remove->setObjectName("actionDeleteGroup");
+        PixelMenu::setIcon(remove, "delete");
+    } else {
+        // there are no toolbars in this view
+        menu.addSeparator();
+        PixelMenu::setIcon(PixelMenu::addCopy(&menu, ui->foldersMenu)->menuAction(), "viewfolder");
+        PixelMenu::setIcon(PixelMenu::addCopy(&menu, ui->helpMenu)->menuAction(), "help");
+        menu.addAction(ui->actionSettings);
+    }
+
+    const auto* instances = APPLICATION->instances();
+    int count = 0;
+    for (int i = 0; i < instances->count(); i++)
+        count += !isGroup || instances->getInstanceGroup(instances->at(i)->id()) == group;
+    PixelMenu::setHeader(&menu, PixelStyle::icon(isGroup ? "scalable/viewfolder.svg" : "scalable/new.svg"),
+                         isGroup ? group : BuildConfig.LAUNCHER_DISPLAYNAME, tr("Instances: %1").arg(count));
+    menu.exec(globalPos);
+}
+
+void MainWindow::showPrettyAccountMenu(const QPoint& globalPos)
+{
+    QMenu menu;
+    menu.setStyleSheet(PixelStyle::menuStyleSheet());
+    menu.addActions(ui->accountsMenu->actions());
+    PixelMenu::setIcon(ui->actionManageSkins, "appearance");
+
+    const auto account = APPLICATION->accounts()->defaultAccount();
+    if (account && !account->profileName().isEmpty())
+        PixelMenu::setHeader(&menu, accountIcon(account), account->profileName(), accountTypeText(account));
+    else
+        PixelMenu::setHeader(&menu, accountIcon(nullptr), tr("Accounts"), {});
+
+    // not over the edge of the window
+    const int right = mapToGlobal(rect().topRight()).x() + 1;
+    menu.exec({ qMax(qMin(globalPos.x(), right - menu.sizeHint().width()), mapToGlobal(QPoint()).x()), globalPos.y() });
 }
 
 void MainWindow::addBackgroundActions(QMenu* menu)
@@ -633,6 +753,9 @@ void MainWindow::addBackgroundActions(QMenu* menu)
     auto* marked = current.isEmpty() ? latest : current == PrettyView::LEATHER_BACKGROUND ? leather : custom;
     marked->setCheckable(true);
     marked->setChecked(true);
+    PixelMenu::setIcon(latest, "screenshots");
+    PixelMenu::setIcon(custom, "viewfolder");
+    PixelMenu::setIcon(leather, "appearance");
 }
 
 void MainWindow::instanceRenamed(const QString& before, const QString& after)
@@ -680,7 +803,9 @@ void MainWindow::createPrettyView()
         else
             on_actionEditInstance_triggered();  // explains the problem
     });
-    connect(m_prettyView, &PrettyView::accountClicked, this, [this](QPoint pos) { ui->actionAccountsButton->menu()->popup(pos); });
+    connect(APPLICATION->settings()->getSetting("PrettyPalette").get(), &Setting::SettingChanged, this, &MainWindow::updatePalette);
+    connect(m_prettyView, &PrettyView::catClicked, ui->actionCAT, &QAction::toggle);
+    connect(m_prettyView, &PrettyView::accountClicked, this, &MainWindow::showPrettyAccountMenu);
     connect(m_prettyView, &PrettyView::instanceActivated, this, &MainWindow::instanceActivated);
     connect(m_prettyView, &PrettyView::instanceMenuRequested, this, [this](QPoint pos) {
         if (m_selectedInstance)
@@ -692,6 +817,17 @@ void MainWindow::createPrettyView()
     connect(m_prettyView, &PrettyView::droppedURLs, this, &MainWindow::processURLs, Qt::QueuedConnection);
 }
 
+void MainWindow::updatePalette()
+{
+    APPLICATION->themeManager()->setIconTheme(APPLICATION->settings()->get("IconTheme").toString());
+    if (m_prettyView) {
+        m_prettyView->updatePalette();
+        updatePrettyView();  // the icon of the account
+    }
+    if (m_screens)
+        m_screens->updatePalette();
+}
+
 void MainWindow::updatePrettyView()
 {
     if (!m_prettyView)
@@ -700,25 +836,10 @@ void MainWindow::updatePrettyView()
 
     const auto account = APPLICATION->accounts()->defaultAccount();
     if (!account || account->profileName().isEmpty()) {
-        m_prettyView->setAccount(tr("Accounts"), {}, QIcon(":/icons/buckle/24x24/noaccount.png"));
+        m_prettyView->setAccount(tr("Accounts"), {}, accountIcon(nullptr));
         return;
     }
-    QString type;
-    switch (account->accountType()) {
-        case AccountType::MSA:
-            type = "Microsoft";
-            break;
-        case AccountType::Ely:
-            type = "Ely.by";
-            break;
-        case AccountType::Offline:
-            type = tr("Offline");
-            break;
-    }
-    if (account->displayName().startsWith(u'⚠'))
-        type = "⚠ " + type;
-    const auto face = account->getFace();
-    m_prettyView->setAccount(account->profileName(), type, face.isNull() ? QIcon(":/icons/buckle/24x24/noaccount.png") : QIcon(face));
+    m_prettyView->setAccount(account->profileName(), accountTypeText(account), accountIcon(account));
 }
 
 QByteArray MainWindow::toolbarState() const
@@ -733,10 +854,12 @@ void MainWindow::applyViewMode()
         createPrettyView();
     if (m_prettyView)
         m_prettyView->setCatVisible(APPLICATION->settings()->get("PrettyCat").toBool());
+    updateBigCat();
     if (m_screens)
         m_screens->setCatching(pretty);
     if (pretty == m_prettyMode)
         return;
+    updatePalette();
 
     if (pretty) {
         m_simpleViewState = saveState();
@@ -785,6 +908,10 @@ void MainWindow::updateLaunchButton()
         launchMenu = new QMenu(this);
     if (m_selectedInstance)
         m_selectedInstance->populateLaunchMenu(launchMenu);
+    const auto launchActions = launchMenu->actions();
+    const QStringList icons = { "launch", "noaccount", "minecraft" };
+    for (qsizetype i = 0; i < qMin(icons.size(), launchActions.size()); i++)
+        PixelMenu::setIcon(launchActions[i], icons[i]);
     ui->actionLaunchInstance->setMenu(launchMenu);
 }
 
@@ -1025,14 +1152,22 @@ QString intListToString(const QList<int>& list)
 
 void MainWindow::onCatToggled(bool state)
 {
-    setCatBackground(state);
     APPLICATION->settings()->set("TheCat", state);
+    setCatBackground(state);
 }
 
 void MainWindow::setCatBackground(bool enabled)
 {
     view->setPaintCat(enabled);
     view->viewport()->repaint();
+    updateBigCat();
+}
+
+void MainWindow::updateBigCat()
+{
+    // without the small cat there is nothing to click
+    if (m_prettyView)
+        m_prettyView->setBigCatVisible(APPLICATION->settings()->get("TheCat").toBool() && APPLICATION->settings()->get("PrettyCat").toBool());
 }
 
 void MainWindow::runModalTask(Task* task)

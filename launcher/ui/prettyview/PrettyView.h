@@ -49,6 +49,12 @@ class PrettyView : public QWidget {
     void setInstance(BaseInstance* instance);
     void setAccount(const QString& name, const QString& type, const QIcon& face);
     void setCatVisible(bool visible);
+    /// The big cat of the chosen cat pack, the same one as behind the list in the ordinary view
+    void setBigCatVisible(bool visible);
+    /// Call it after PixelStyle::setCurrentPalette()
+    void updatePalette();
+    /// "1.21.1, NeoForge"
+    static QString versionText(BaseInstance* instance);
     /// The widget that gets the keyboard focus
     QWidget* listWidget() const;
 
@@ -64,6 +70,7 @@ class PrettyView : public QWidget {
     /// a page of the instance window
     void pageRequested(QString pageId);
     void folderClicked();
+    void catClicked();
     void accountClicked(QPoint globalPos);
     void instanceActivated(QModelIndex index);
     void instanceMenuRequested(QPoint globalPos);
@@ -100,6 +107,7 @@ class PrettyView : public QWidget {
     HeroWidget* m_hero;
     StrapWidget* m_strap;
     PlayButton* m_playButton;
+    QWidget* m_side = nullptr;
     CatWidget* m_cat;
     TabButton* m_mods;
     TabButton* m_worlds;

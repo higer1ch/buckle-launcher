@@ -34,6 +34,7 @@
 #include <QListWidget>
 #include <QLocale>
 #include <QMimeData>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPushButton>
 #include <QScrollBar>
@@ -43,6 +44,7 @@
 #include <QtConcurrent>
 
 #include <algorithm>
+#include <functional>
 
 #include "Application.h"
 #include "FileSystem.h"
@@ -51,6 +53,8 @@
 #include "settings/Setting.h"
 #include "settings/SettingsObject.h"
 #include "ui/prettyview/PixelStyle.h"
+#include "ui/themes/CatPainter.h"
+#include "ui/themes/ThemeManager.h"
 
 using namespace PixelStyle;
 
@@ -64,35 +68,6 @@ enum Roles {
     CountRole,
     MarkedRole,  // the selected instance, or a collapsed group that contains it
 };
-
-/// "1.21.1, NeoForge". Read from the file directly: loading the component list of every instance would be slow.
-QString versionText(BaseInstance* instance)
-{
-    static const QList<std::pair<QString, QString>> loaders = {
-        { "net.neoforged", "NeoForge" },          { "net.minecraftforge", "Forge" },
-        { "net.fabricmc.fabric-loader", "Fabric" }, { "org.quiltmc.quilt-loader", "Quilt" },
-        { "com.mumfrey.liteloader", "LiteLoader" },
-    };
-    QFile file(FS::PathCombine(instance->instanceRoot(), "mmc-pack.json"));
-    if (!file.open(QIODevice::ReadOnly))
-        return {};
-
-    QHash<QString, QString> versions;
-    for (const auto value : QJsonDocument::fromJson(file.readAll()).object().value("components").toArray()) {
-        const auto component = value.toObject();
-        versions.insert(component.value("uid").toString(), component.value("version").toString());
-    }
-    QStringList parts;
-    if (const auto minecraft = versions.value("net.minecraft"); !minecraft.isEmpty())
-        parts << minecraft;
-    for (const auto& [uid, name] : loaders) {
-        if (versions.contains(uid)) {
-            parts << name;
-            break;
-        }
-    }
-    return parts.join(", ");
-}
 
 QFileInfoList pictures(const QString& folder)
 {
@@ -150,7 +125,7 @@ class ListDelegate : public QStyledItemDelegate {
             const QRect textRect(r.left() + 58, r.top() + 8, r.width() - 68, 20);
             drawPixelText(p, version.isEmpty() ? textRect.translated(0, 10) : textRect, Qt::AlignLeft | Qt::AlignVCenter, text, CREAM);
             drawPixelText(p, textRect.translated(0, 20), Qt::AlignLeft | Qt::AlignVCenter, version,
-                          marked ? QColor(0xe4, 0xd3, 0xbf) : DIM);
+                          marked ? tint(0xe4d3bf) : DIM);
         }
         if (option.state & QStyle::State_HasFocus && option.state & QStyle::State_KeyboardFocusChange) {
             p.setPen(QPen(CREAM, 2));
@@ -176,7 +151,8 @@ class ListDelegate : public QStyledItemDelegate {
 
 class PixelButton : public QPushButton {
    public:
-    PixelButton(const QColor& background, QWidget* parent) : QPushButton(parent), m_background(background)
+    /// The background is in brown, see PixelStyle::tint()
+    PixelButton(QRgb background, int alpha, QWidget* parent) : QPushButton(parent), m_background(background), m_alpha(alpha)
     {
         setCursor(Qt::PointingHandCursor);
         setFont(pixelFont(16));
@@ -195,7 +171,7 @@ class PixelButton : public QPushButton {
     void paintEvent(QPaintEvent*) override
     {
         QPainter p(this);
-        p.fillRect(rect(), underMouse() || isDown() ? SIDE_HOVER : m_background);
+        p.fillRect(rect(), underMouse() || isDown() ? SIDE_HOVER : tint(m_background, m_alpha));
         const int size = iconSize().width();
         icon().paint(&p, QRect(10, (height() - size) / 2, size, size));
         p.setFont(font());
@@ -213,7 +189,8 @@ class PixelButton : public QPushButton {
     }
 
    private:
-    QColor m_background;
+    QRgb m_background;
+    int m_alpha;
     QString m_subtitle;
 };
 
@@ -276,13 +253,14 @@ class PlayButton : public QPushButton {
 /// A button under the name of the instance: icon, text, number. Without the text when there is not enough room.
 class TabButton : public QPushButton {
    public:
-    TabButton(const QString& iconName, QWidget* parent) : QPushButton(parent)
+    TabButton(const QString& iconName, QWidget* parent) : QPushButton(parent), m_iconName(iconName)
     {
-        setIcon(QIcon(":/icons/buckle/24x24/" + iconName + ".png"));
+        updateIcon();
         setCursor(Qt::PointingHandCursor);
         setFont(pixelFont(16));
         setAttribute(Qt::WA_Hover);
     }
+    void updateIcon() { setIcon(PixelStyle::icon("24x24/" + m_iconName + ".png")); }
     void setCount(int count)
     {
         m_count = QString::number(count);
@@ -310,7 +288,7 @@ class TabButton : public QPushButton {
     {
         QPainter p(this);
         const bool hover = underMouse() || isDown();
-        p.fillRect(rect(), hover ? QColor(0x3a, 0x2a, 0x1f) : QColor(0x17, 0x12, 0x0f, 0xe0));
+        p.fillRect(rect(), hover ? tint(0x3a2a1f) : tint(0x17120f, 0xe0));
         p.fillRect(0, height() - 3, width(), 3, hover ? TAN : QColor(Qt::black));
         const int inner = height() - 3;
         icon().paint(&p, QRect(6, (inner - 24) / 2, 24, 24));
@@ -330,6 +308,7 @@ class TabButton : public QPushButton {
     }
 
    private:
+    QString m_iconName;
     QString m_count;
     bool m_compact = false;
 };
@@ -337,7 +316,7 @@ class TabButton : public QPushButton {
 /// The big area with the name of the instance over its screenshot
 class HeroWidget : public QWidget {
    public:
-    explicit HeroWidget(QWidget* parent) : QWidget(parent), m_leather(scaled("leather.png", 4)), m_belt(scaled("belt.png", 12))
+    explicit HeroWidget(QWidget* parent) : QWidget(parent)
     {
         connect(&m_loader, &QFutureWatcher<QImage>::finished, this, [this] {
             const QImage image = m_loader.result();
@@ -372,6 +351,15 @@ class HeroWidget : public QWidget {
         else if (!m_loader.isRunning())
             load();
     }
+    /// An empty path removes the cat
+    void setCat(const QString& path)
+    {
+        delete m_cat;
+        m_cat = path.isEmpty() ? nullptr : new CatPainter(path, this);
+        if (m_cat)
+            connect(m_cat, &CatPainter::updateFrame, this, [this] { update(m_catRect); });
+        update();
+    }
     void layoutTabs()
     {
         int full = 0;
@@ -395,9 +383,10 @@ class HeroWidget : public QWidget {
     {
         QPainter p(this);
         if (m_picture.isNull()) {
-            p.drawTiledPixmap(rect(), m_leather);
+            const QPixmap belt = scaled("belt.png", 12);
+            p.drawTiledPixmap(rect(), scaled("leather.png", 4));
             p.setOpacity(0.35);
-            p.drawPixmap(width() - m_belt.width() - 56, qMin(20, height() - m_belt.height() - 80), m_belt);
+            p.drawPixmap(width() - belt.width() - 56, qMin(20, height() - belt.height() - 80), belt);
             p.setOpacity(1);
         } else {
             const QSize wanted = size() * devicePixelRatioF();
@@ -412,14 +401,15 @@ class HeroWidget : public QWidget {
             p.drawPixmap(0, 0, m_scaled);
         }
         QLinearGradient shade(0, 0, 0, height());
-        shade.setColorAt(0, QColor(16, 11, 8, 0xb0));
-        shade.setColorAt(0.22, QColor(16, 11, 8, 0));
-        shade.setColorAt(0.42, QColor(16, 11, 8, 0));
-        shade.setColorAt(0.88, QColor(16, 11, 8, 0xe8));
-        shade.setColorAt(1, QColor(16, 11, 8, 0xe8));
+        shade.setColorAt(0, tint(0x100b08, 0xb0));
+        shade.setColorAt(0.22, tint(0x100b08, 0));
+        shade.setColorAt(0.42, tint(0x100b08, 0));
+        shade.setColorAt(0.88, tint(0x100b08, 0xe8));
+        shade.setColorAt(1, tint(0x100b08, 0xe8));
         p.fillRect(rect(), shade);
 
         const int bottom = height() - (m_tabsVisible ? 72 : 20);
+        paintCat(p, bottom - 96);
         const int room = width() - 56;
         int size = 48;
         while (size > 24 && QFontMetrics(pixelFont(size)).horizontalAdvance(m_title) > room)
@@ -427,10 +417,25 @@ class HeroWidget : public QWidget {
         p.setFont(pixelFont(size));
         drawPixelText(p, QRect(28, bottom - 96, room, 60), Qt::AlignLeft | Qt::AlignBottom, m_title, CREAM);
         p.setFont(pixelFont(16));
-        drawPixelText(p, QRect(28, bottom - 32, room, 24), Qt::AlignLeft | Qt::AlignVCenter, m_subtitle, QColor(0xe6, 0xdf, 0xd0));
+        drawPixelText(p, QRect(28, bottom - 32, room, 24), Qt::AlignLeft | Qt::AlignVCenter, m_subtitle, tint(0xe6dfd0));
     }
 
    private:
+    /// In the empty area over the name, to the left of the buckle
+    void paintCat(QPainter& p, int bottom)
+    {
+        const QPixmap frame = m_cat ? m_cat->frame() : QPixmap();
+        if (frame.isNull())
+            return;
+        const QRect room(28, 24, qMin(width() / 2 - 28, 640), bottom - 24);
+        const QSize size = (frame.size() / frame.devicePixelRatio()).scaled(room.width(), qMin(room.height(), 500), Qt::KeepAspectRatio);
+        m_catRect = QRect(room.left() + (room.width() - size.width()) / 2, room.top() + (room.height() - size.height()) / 2, size.width(), size.height());
+        // pixel-art packs are small, and smoothing would blur them
+        p.setRenderHint(QPainter::SmoothPixmapTransform, size.width() < frame.width() * 2);
+        p.setOpacity(APPLICATION->settings()->get("CatOpacity").toFloat() / 100);
+        p.drawPixmap(m_catRect, frame);
+        p.setOpacity(1);
+    }
     void load()
     {
         if (m_wantedKey.isEmpty() || m_cache.contains(m_wantedKey)) {
@@ -454,7 +459,9 @@ class HeroWidget : public QWidget {
         update();
     }
 
-    QPixmap m_leather, m_belt, m_picture, m_scaled;
+    QPixmap m_picture, m_scaled;
+    CatPainter* m_cat = nullptr;
+    QRect m_catRect;
     QSize m_scaledFor;
     QString m_title, m_subtitle;
     QString m_wantedPath, m_wantedKey, m_loadingKey;
@@ -468,7 +475,7 @@ class StrapWidget : public QWidget {
    public:
     static constexpr int STRAP_TOP = 18;
 
-    explicit StrapWidget(QWidget* parent) : QWidget(parent), m_strap(scaled("strap.png", 3)) { setFixedHeight(126); }
+    explicit StrapWidget(QWidget* parent) : QWidget(parent) { setFixedHeight(126); }
     void setStats(const QString& lastLabel, const QString& last, const QString& totalLabel, const QString& total)
     {
         m_texts = { lastLabel, last, totalLabel, total };
@@ -479,15 +486,16 @@ class StrapWidget : public QWidget {
     void paintEvent(QPaintEvent*) override
     {
         QPainter p(this);
-        p.fillRect(rect(), QColor(0x14, 0x10, 0x0d));
-        p.drawTiledPixmap(0, STRAP_TOP, width(), m_strap.height(), m_strap);
+        const QPixmap strap = scaled("strap.png", 3);
+        p.fillRect(rect(), BACKGROUND);
+        p.drawTiledPixmap(0, STRAP_TOP, width(), strap.height(), strap);
         const int center = width() / 2;
         for (int distance : { 200, 260 }) {
             if (distance == 260 && width() < 1000)
                 continue;  // would touch the texts
             for (int x : { center - distance - 6, center + distance - 6 }) {
                 p.fillRect(x, 57, 12, 12, DARK_LEATHER);
-                p.fillRect(x, 69, 12, 3, QColor(0x8d, 0x58, 0x34));
+                p.fillRect(x, 69, 12, 3, tint(0x8d5834));
             }
         }
         if (m_texts.size() != 4 || m_texts[1].isEmpty())
@@ -497,13 +505,12 @@ class StrapWidget : public QWidget {
         for (int side = 0; side < 2; side++) {
             const int flags = (side == 0 ? Qt::AlignLeft : Qt::AlignRight) | Qt::AlignVCenter;
             const QRect line(side == 0 ? 28 : width() - 28 - room, 41, room, 22);
-            drawPixelText(p, line, flags, m_texts[side * 2], QColor(0xe0, 0xc4, 0xa3), DARK_LEATHER);
-            drawPixelText(p, line.translated(0, 22), flags, m_texts[side * 2 + 1], QColor(0xf4, 0xe6, 0xd2), DARK_LEATHER);
+            drawPixelText(p, line, flags, m_texts[side * 2], tint(0xe0c4a3), DARK_LEATHER);
+            drawPixelText(p, line.translated(0, 22), flags, m_texts[side * 2 + 1], tint(0xf4e6d2), DARK_LEATHER);
         }
     }
 
    private:
-    QPixmap m_strap;
     QStringList m_texts;
 };
 
@@ -519,7 +526,9 @@ class CatWidget : public QWidget {
             place();
         });
         m_visiblePart = target();
+        setCursor(Qt::PointingHandCursor);
     }
+    std::function<void()> clicked;
     /// The middle of the cat and the edge of the strap it hides behind
     void setSeat(const QPoint& seat)
     {
@@ -544,6 +553,12 @@ class CatWidget : public QWidget {
     {
         m_hover = false;
         move();
+    }
+    void mousePressEvent(QMouseEvent* event) override { event->accept(); }
+    void mouseReleaseEvent(QMouseEvent* event) override
+    {
+        if (event->button() == Qt::LeftButton && rect().contains(event->position().toPoint()))
+            clicked();
     }
     void hideEvent(QHideEvent*) override
     {
@@ -591,12 +606,9 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
     setAcceptDrops(true);
     setMinimumSize(900, 500);
 
-    auto* side = new QWidget(this);
+    auto* side = m_side = new QWidget(this);
     side->setFixedWidth(284);
     side->setAutoFillBackground(true);
-    QPalette sidePalette;
-    sidePalette.setColor(QPalette::Window, SIDE);
-    side->setPalette(sidePalette);
 
     m_list = new QListWidget(side);
     m_list->setItemDelegate(new ListDelegate(m_list));
@@ -606,20 +618,10 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
     m_list->verticalScrollBar()->setSingleStep(28);
     m_list->setMouseTracking(true);
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
-    // independent of the application theme
-    m_list->setStyleSheet(
-        "QListWidget { background: #1f1915; border: none; outline: none; }"
-        "QScrollBar:vertical { background: #1f1915; width: 10px; margin: 0; border: none; }"
-        "QScrollBar::handle:vertical { background: #4a382b; min-height: 32px; border: none; }"
-        "QScrollBar::handle:vertical:hover { background: #6f4226; }"
-        "QScrollBar::add-line, QScrollBar::sub-line { height: 0; border: none; }"
-        "QScrollBar::add-page, QScrollBar::sub-page { background: none; }");
     m_list->installEventFilter(this);
 
-    m_addButton = new PixelButton(SIDE, side);
-    m_addButton->setIcon(QIcon(":/icons/buckle/24x24/new.png"));
-    m_settingsButton = new PixelButton(SIDE, side);
-    m_settingsButton->setIcon(QIcon(":/icons/buckle/24x24/settings.png"));
+    m_addButton = new PixelButton(0x1f1915, 255, side);
+    m_settingsButton = new PixelButton(0x1f1915, 255, side);
     for (auto* button : { m_addButton, m_settingsButton })
         button->setIconSize({ 24, 24 });
 
@@ -636,7 +638,7 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
     sideLayout->addWidget(m_settingsButton);
 
     m_hero = new HeroWidget(this);
-    m_accountButton = new PixelButton(QColor(0x17, 0x12, 0x0f, 0xd9), m_hero);
+    m_accountButton = new PixelButton(0x17120f, 0xd9, m_hero);
     m_accountButton->setIconSize({ 32, 32 });
     m_mods = new TabButton("loadermods", m_hero);
     m_worlds = new TabButton("worlds", m_hero);
@@ -658,7 +660,10 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
     layout->addLayout(top, 1);
     layout->addWidget(m_strap);
 
+    updatePalette();
+
     m_cat = new CatWidget(this);
+    m_cat->clicked = [this] { emit catClicked(); };
 
     connect(m_addButton, &QPushButton::clicked, this, &PrettyView::addInstanceClicked);
     connect(m_settingsButton, &QPushButton::clicked, this, &PrettyView::settingsClicked);
@@ -715,6 +720,35 @@ PrettyView::PrettyView(QAbstractItemModel* model, QItemSelectionModel* selection
 QWidget* PrettyView::listWidget() const
 {
     return m_list;
+}
+
+// Read from the file directly: loading the component list of every instance would be slow.
+QString PrettyView::versionText(BaseInstance* instance)
+{
+    static const QList<std::pair<QString, QString>> loaders = {
+        { "net.neoforged", "NeoForge" },          { "net.minecraftforge", "Forge" },
+        { "net.fabricmc.fabric-loader", "Fabric" }, { "org.quiltmc.quilt-loader", "Quilt" },
+        { "com.mumfrey.liteloader", "LiteLoader" },
+    };
+    QFile file(FS::PathCombine(instance->instanceRoot(), "mmc-pack.json"));
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+
+    QHash<QString, QString> versions;
+    for (const auto value : QJsonDocument::fromJson(file.readAll()).object().value("components").toArray()) {
+        const auto component = value.toObject();
+        versions.insert(component.value("uid").toString(), component.value("version").toString());
+    }
+    QStringList parts;
+    if (const auto minecraft = versions.value("net.minecraft"); !minecraft.isEmpty())
+        parts << minecraft;
+    for (const auto& [uid, name] : loaders) {
+        if (versions.contains(uid)) {
+            parts << name;
+            break;
+        }
+    }
+    return parts.join(", ");
 }
 
 QModelIndex PrettyView::indexOf(const QListWidgetItem* item) const
@@ -945,6 +979,34 @@ void PrettyView::resizeEvent(QResizeEvent* event)
 void PrettyView::setCatVisible(bool visible)
 {
     m_cat->setVisible(visible);
+}
+
+void PrettyView::updatePalette()
+{
+    QPalette sidePalette;
+    sidePalette.setColor(QPalette::Window, SIDE);
+    m_side->setPalette(sidePalette);
+    // independent of the application theme
+    m_list->setStyleSheet(
+        QString("QListWidget { background: %1; border: none; outline: none; }"
+        "QScrollBar:vertical { background: %1; width: 10px; margin: 0; border: none; }"
+        "QScrollBar::handle:vertical { background: %2; min-height: 32px; border: none; }"
+        "QScrollBar::handle:vertical:hover { background: %3; }"
+        "QScrollBar::add-line, QScrollBar::sub-line { height: 0; border: none; }"
+        "QScrollBar::add-page, QScrollBar::sub-page { background: none; }")
+            .arg(SIDE.name(), tint(0x4a382b).name(), LEATHER.name()));
+    m_addButton->setIcon(PixelStyle::icon("24x24/new.png"));
+    m_settingsButton->setIcon(PixelStyle::icon("24x24/settings.png"));
+    for (auto* tab : { m_mods, m_worlds, m_screenshots, m_instanceSettings, m_folder })
+        tab->updateIcon();
+    // everything else asks for the colors when it is painted
+    for (auto* widget : findChildren<QWidget*>())
+        widget->update();
+}
+
+void PrettyView::setBigCatVisible(bool visible)
+{
+    m_hero->setCat(visible ? APPLICATION->themeManager()->getCatPack() : QString());
 }
 
 bool PrettyView::eventFilter(QObject* object, QEvent* event)
