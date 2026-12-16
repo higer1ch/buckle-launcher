@@ -19,6 +19,8 @@
 #include <QDebug>
 #include <QFile>
 
+#include <algorithm>
+
 INISettingsObject::INISettingsObject(QStringList paths, QObject* parent) : SettingsObject(parent)
 {
     auto first_path = paths.constFirst();
@@ -63,6 +65,7 @@ void INISettingsObject::resumeSave()
 {
     m_suspendSave = false;
     if (m_doSave) {
+        m_doSave = false;
         m_ini.saveFile(m_filePath);
     }
 }
@@ -73,7 +76,13 @@ void INISettingsObject::changeSetting(const Setting& setting, QVariant value)
         // valid value -> set the main config, remove all the sysnonyms
         if (value.isValid()) {
             auto list = setting.configKeys();
-            m_ini.set(list.takeFirst(), value);
+            const auto key = list.takeFirst();
+            const bool hasSynonyms = std::any_of(list.cbegin(), list.cend(), [this](const QString& synonym) { return m_ini.contains(synonym); });
+            // every save writes the whole file, don't do that for nothing
+            if (!hasSynonyms && m_ini.contains(key) && m_ini.value(key) == value) {
+                return;
+            }
+            m_ini.set(key, value);
             for (auto iter : list)
                 m_ini.remove(iter);
         }

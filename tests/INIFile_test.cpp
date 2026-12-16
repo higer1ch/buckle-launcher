@@ -1,8 +1,11 @@
 #include <QTest>
 
 #include <settings/INIFile.h>
+#include <settings/INISettingsObject.h>
+#include <settings/Setting.h>
 #include <QList>
 #include <QSettings>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QVariant>
 #include "FileSystem.h"
@@ -189,6 +192,72 @@ PreLaunchCommand=)";
 #if defined(Q_OS_WIN)
         FS::deletePath(fileName);
 #endif
+    }
+
+    // The file is deleted to see whether it is written again
+    void test_UnchangedSettingIsNotSaved()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("settings.cfg");
+        INISettingsObject settings(path);
+        settings.registerSetting({ "New", "Old" }, 1);
+
+        settings.set("New", 1);
+        QVERIFY(QFile::exists(path));
+        QVERIFY(QFile::remove(path));
+
+        settings.set("New", 1);
+        QVERIFY(!QFile::exists(path));
+
+        settings.set("New", 2);
+        QVERIFY(QFile::exists(path));
+        INIFile saved;
+        QVERIFY(saved.loadFile(path));
+        QCOMPARE(saved.get("New", 0).toInt(), 2);
+    }
+
+    void test_SynonymIsReplaced()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("settings.cfg");
+        INIFile old;
+        old.set("New", "1");
+        old.set("Old", "5");
+        QVERIFY(old.saveFile(path));
+
+        INISettingsObject settings(path);
+        settings.registerSetting({ "New", "Old" }, 0);
+        settings.set("New", "1");
+
+        INIFile saved;
+        QVERIFY(saved.loadFile(path));
+        QVERIFY(!saved.contains("Old"));
+        QCOMPARE(saved.get("New", 0).toInt(), 1);
+    }
+
+    void test_ReloadTakesChangesFromFile()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("settings.cfg");
+        INISettingsObject settings(path);
+        settings.registerSetting("First", "a");
+        settings.registerSetting("Second", "b");
+        settings.set("First", "c");
+
+        INIFile changed;
+        QVERIFY(changed.loadFile(path));
+        changed.set("First", "d");
+        QVERIFY(changed.saveFile(path));
+
+        QVERIFY(settings.reload());
+        QCOMPARE(settings.get("First").toString(), "d");
+
+        // saving works as usual after it
+        settings.set("Second", "e");
+        INIFile saved;
+        QVERIFY(saved.loadFile(path));
+        QCOMPARE(saved.get("First", "").toString(), "d");
+        QCOMPARE(saved.get("Second", "").toString(), "e");
     }
 };
 

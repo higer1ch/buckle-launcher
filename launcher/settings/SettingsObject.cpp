@@ -219,6 +219,8 @@ bool SettingsObject::contains(const QString& id)
 
 bool SettingsObject::reload()
 {
+    // one save for all of them instead of one for each
+    const Lock lock(this);
     for (auto setting : m_settings.values()) {
         setting->set(setting->get());
     }
