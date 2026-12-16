@@ -1441,6 +1441,12 @@ if(Launcher_BUILD_UPDATER)
 
     add_executable("${Launcher_Name}_updater" WIN32 updater/prismupdater/updater_main.cpp)
     target_sources("${Launcher_Name}_updater" PRIVATE updater/prismupdater/updater.exe.manifest)
+    if(WIN32)
+        # name, version and icon of the file
+        set(HELPER_NAME "Updater")
+        configure_file("${CMAKE_SOURCE_DIR}/program_info/helper.rc.in" "${CMAKE_BINARY_DIR}/program_info/updater.rc" @ONLY)
+        target_sources("${Launcher_Name}_updater" PRIVATE "${CMAKE_BINARY_DIR}/program_info/updater.rc")
+    endif()
     target_link_libraries("${Launcher_Name}_updater" prism_updater_logic)
 
     if(${Launcher_USE_PCH})
@@ -1488,6 +1494,12 @@ if(WIN32 OR (DEFINED Launcher_BUILD_FILELINKER AND Launcher_BUILD_FILELINKER))
 
     add_executable("${Launcher_Name}_filelink" WIN32 filelink/filelink_main.cpp)
     target_sources("${Launcher_Name}_filelink" PRIVATE filelink/filelink.exe.manifest)
+    if(WIN32)
+        # name, version and icon of the file
+        set(HELPER_NAME "File Linker")
+        configure_file("${CMAKE_SOURCE_DIR}/program_info/helper.rc.in" "${CMAKE_BINARY_DIR}/program_info/filelink.rc" @ONLY)
+        target_sources("${Launcher_Name}_filelink" PRIVATE "${CMAKE_BINARY_DIR}/program_info/filelink.rc")
+    endif()
 
     if(${Launcher_USE_PCH})
         target_precompile_headers("${Launcher_Name}_filelink" REUSE_FROM filelink_logic)
