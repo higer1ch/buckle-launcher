@@ -76,16 +76,16 @@ msgid "TLauncher skins: couldn't remove %1"
 msgstr "Скины TLauncher: не удалось удалить %1"
 
 msgctxt "TLauncherImport::PackInstallTask"
-msgid "Copying files from TLauncher..."
-msgstr "Копирование файлов из TLauncher..."
+msgid "Copying files..."
+msgstr "Копирование файлов..."
 
 msgctxt "TLauncherImport::PackInstallTask"
 msgid "Creating the instance..."
 msgstr "Создание экземпляра..."
 
 msgctxt "TLauncherImport::PackInstallTask"
-msgid "Some files couldn't be copied from TLauncher. Check that there is enough disk space and the game is closed.\n%1"
-msgstr "Не удалось скопировать некоторые файлы из TLauncher. Проверьте, что на диске хватает места и игра закрыта.\n%1"
+msgid "Some files couldn't be copied. Check that there is enough disk space and the game is closed.\n%1"
+msgstr "Не удалось скопировать некоторые файлы. Проверьте, что на диске хватает места и игра закрыта.\n%1"
 
 msgctxt "AccountListPage"
 msgid "Welcome!\nSelect the \"Add Offline\" button and enter your nickname."
@@ -169,6 +169,86 @@ msgstr "OptiFine или другое дополнение этой сборки 
 
 msgctxt "TLauncherImport::ImportTLauncherPage"
 msgid "No versions found in %1"
+msgstr "В папке %1 сборок не найдено"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Minecraft Launcher"
+msgstr "Minecraft Launcher"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Copies an installation from the official launcher into a new instance. Nothing is changed or removed in the official launcher."
+msgstr "Копирует сборку из официального лаунчера в новую. В самом официальном лаунчере ничего не меняется и не удаляется."
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Search and filter..."
+msgstr "Поиск..."
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Select the folder of the official launcher"
+msgstr "Выбрать папку официального лаунчера"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Name"
+msgstr "Название"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Minecraft"
+msgstr "Minecraft"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Mod loader"
+msgstr "Загрузчик модов"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "unknown"
+msgstr "неизвестно"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "&Worlds"
+msgstr "&Миры"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "M&ods and their settings"
+msgstr "М&оды и их настройки"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "&Resource packs and shaders"
+msgstr "&Ресурспаки и шейдеры"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Game &settings and servers"
+msgstr "&Настройки и серверы"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "&Memory and window size"
+msgstr "&Память и размер окна"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Couldn't find out the game version of \"%1\". Launch it once in the official launcher and try again."
+msgstr "Не удалось определить версию игры для «%1». Запустите её один раз в официальном лаунчере и попробуйте снова."
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "The game folder %1 doesn't exist, only the version will be added."
+msgstr "Папки игры %1 нет, добавится только версия."
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "This installation uses a shared game folder. Each imported instance gets its own copy of everything selected below."
+msgstr "Эта сборка использует общую папку игры. Каждая перенесённая сборка получит свою копию всего, что отмечено ниже."
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Game folder: %1"
+msgstr "Папка игры: %1"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "OptiFine or another add-on of this version can't be copied."
+msgstr "OptiFine или другое дополнение этой сборки скопировать нельзя."
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "Memory: %1 MiB"
+msgstr "Память: %1 МиБ"
+
+msgctxt "OfficialImport::ImportOfficialPage"
+msgid "No installations found in %1"
 msgstr "В папке %1 сборок не найдено"
 
 msgctxt "PrettyView"

@@ -254,6 +254,20 @@ QList<Version> findVersions(const QString& tlauncherDir)
     return out;
 }
 
+DataKind dataKind(const QString& name)
+{
+    if (s_worlds.contains(name)) {
+        return DataKind::Worlds;
+    }
+    if (s_resourcePacks.contains(name)) {
+        return DataKind::ResourcePacks;
+    }
+    if (s_settings.contains(name)) {
+        return DataKind::Settings;
+    }
+    return s_sharedModData.contains(name) ? DataKind::ModData : DataKind::Other;
+}
+
 QStringList entriesToCopy(const Version& version, const ImportOptions& options)
 {
     QStringList out;
@@ -261,13 +275,14 @@ QStringList entriesToCopy(const Version& version, const ImportOptions& options)
     for (const auto& entry : dir.entryInfoList(QDir::Dirs | QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot)) {
         const QString name = entry.fileName();
         const QString key = name.toLower();
+        const auto kind = dataKind(key);
 
         bool copy = false;
-        if (s_worlds.contains(key)) {
+        if (kind == DataKind::Worlds) {
             copy = options.worlds;
-        } else if (s_resourcePacks.contains(key)) {
+        } else if (kind == DataKind::ResourcePacks) {
             copy = options.resourcePacks;
-        } else if (s_settings.contains(key)) {
+        } else if (kind == DataKind::Settings) {
             copy = options.settings;
         } else if (version.isolated) {
             const bool versionFile = name == version.id + ".jar" || name == version.id + ".json" || key == "tlauncheradditional.json";
@@ -275,7 +290,7 @@ QStringList entriesToCopy(const Version& version, const ImportOptions& options)
             const bool packArchive = entry.isFile() && key.endsWith(".zip");
             copy = !versionFile && !temporary && !packArchive;
         } else {
-            copy = version.loader.has_value() && s_sharedModData.contains(key);
+            copy = version.loader.has_value() && kind == DataKind::ModData;
         }
         if (copy) {
             out << name;

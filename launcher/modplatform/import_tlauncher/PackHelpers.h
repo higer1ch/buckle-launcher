@@ -43,6 +43,10 @@ QString parseGameDir(const QByteArray& properties);
 QList<Version> findVersions(const QString& tlauncherDir);
 std::optional<Version> parseVersion(const QString& tlauncherDir, const QString& id);
 
+enum class DataKind { Worlds, ResourcePacks, Settings, ModData, Other };
+/// What a file or folder in the game folder is, by its lowercase name
+DataKind dataKind(const QString& name);
+
 /// Names of the files and folders in the game folder of the version that have to be copied
 QStringList entriesToCopy(const Version& version, const ImportOptions& options);
 

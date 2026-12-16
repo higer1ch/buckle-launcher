@@ -38,6 +38,7 @@
 #include "Application.h"
 #include "ui/pages/modplatform/ModpackProviderBasePage.h"
 #include "ui/pages/modplatform/import_ftb/ImportFTBPage.h"
+#include "ui/pages/modplatform/import_official/ImportOfficialPage.h"
 #include "ui/pages/modplatform/import_tlauncher/ImportTLauncherPage.h"
 #include "ui_NewInstanceDialog.h"
 
@@ -199,6 +200,7 @@ QList<BasePage*> NewInstanceDialog::getPages()
 
     pages.append(new CustomPage(this));
     pages.append(importPage);
+    pages.append(new OfficialImport::ImportOfficialPage(this));
     pages.append(new TLauncherImport::ImportTLauncherPage(this));
     pages.append(new AtlPage(this));
     if (APPLICATION->capabilities() & Application::SupportsFlame)

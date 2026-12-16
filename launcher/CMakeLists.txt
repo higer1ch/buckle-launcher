@@ -556,6 +556,11 @@ set(FTB_SOURCES
     modplatform/import_tlauncher/PackHelpers.h
     modplatform/import_tlauncher/PackHelpers.cpp
 
+    modplatform/import_official/ProfileInstallTask.h
+    modplatform/import_official/ProfileInstallTask.cpp
+    modplatform/import_official/ProfileHelpers.h
+    modplatform/import_official/ProfileHelpers.cpp
+
     modplatform/ftb/FTBPackInstallTask.h
     modplatform/ftb/FTBPackInstallTask.cpp
     modplatform/ftb/FTBPackManifest.h
@@ -1042,6 +1047,9 @@ SET(LAUNCHER_SOURCES
 
     ui/pages/modplatform/import_tlauncher/ImportTLauncherPage.cpp
     ui/pages/modplatform/import_tlauncher/ImportTLauncherPage.h
+
+    ui/pages/modplatform/import_official/ImportOfficialPage.cpp
+    ui/pages/modplatform/import_official/ImportOfficialPage.h
 
     ui/pages/modplatform/flame/FlameModel.cpp
     ui/pages/modplatform/flame/FlameModel.h

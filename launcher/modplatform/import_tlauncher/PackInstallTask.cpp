@@ -16,11 +16,26 @@ namespace TLauncherImport {
 
 void PackInstallTask::executeTask()
 {
-    setStatus(tr("Copying files from TLauncher..."));
+    setStatus(tr("Copying files..."));
     setAbortable(false);
 
     connect(&m_copyWatcher, &QFutureWatcher<QStringList>::finished, this, &PackInstallTask::createInstance);
     m_copyWatcher.setFuture(QtConcurrent::run(QThreadPool::globalInstance(), [this] { return copyFiles(); }));
+}
+
+QStringList PackInstallTask::entries() const
+{
+    return entriesToCopy(m_version, m_options);
+}
+
+void PackInstallTask::configure(MinecraftInstance& instance)
+{
+    const bool skinsSupported = m_version.loader && (*m_version.loader != ModPlatform::NeoForge || m_version.minecraftVersion == "1.20.1");
+    if (m_options.skins && skinsSupported) {
+        instance.loadSpecificSettings();
+        instance.settings()->set("OverrideTLSkinCape", true);
+        instance.settings()->set("TLSkinCapeEnabled", true);
+    }
 }
 
 QStringList PackInstallTask::copyFiles()
@@ -35,7 +50,7 @@ QStringList PackInstallTask::copyFiles()
     QStringList folders;
     QStringList files;
     qint64 total = 0;
-    for (const auto& name : entriesToCopy(m_version, m_options)) {
+    for (const auto& name : entries()) {
         const QString source = FS::PathCombine(m_version.gameDir, name);
         if (QFileInfo(source).isDir()) {
             folders << name;
@@ -84,7 +99,7 @@ void PackInstallTask::createInstance()
 {
     const auto failed = m_copyWatcher.result();
     if (!failed.isEmpty()) {
-        emitFailed(tr("Some files couldn't be copied from TLauncher. Check that there is enough disk space and the game is closed.\n%1")
+        emitFailed(tr("Some files couldn't be copied. Check that there is enough disk space and the game is closed.\n%1")
                        .arg(failed.mid(0, 5).join('\n')));
         return;
     }
@@ -120,13 +135,7 @@ void PackInstallTask::createInstance()
         }
         components->saveNow();
 
-        const bool skinsSupported =
-            m_version.loader && (*m_version.loader != ModPlatform::NeoForge || m_version.minecraftVersion == "1.20.1");
-        if (m_options.skins && skinsSupported) {
-            instance.loadSpecificSettings();
-            instance.settings()->set("OverrideTLSkinCape", true);
-            instance.settings()->set("TLSkinCapeEnabled", true);
-        }
+        configure(instance);
 
         instance.setName(name());
         instance.setIconKey(m_instIcon);
