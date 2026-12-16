@@ -57,8 +57,12 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     m_defaultFormat = QTextCharFormat(m_ui->consolePreview->currentCharFormat());
 
     if (themesOnly) {
-        m_ui->prettyViewCheckBox->hide();
+        // the setup wizard never calls applySettings()
+        m_ui->prettyViewCheckBox->setChecked(APPLICATION->settings()->get("PrettyMainWindow").toBool());
+        connect(m_ui->prettyViewCheckBox, &QCheckBox::toggled, this,
+                [](bool checked) { APPLICATION->settings()->set("PrettyMainWindow", checked); });
         m_ui->prettyCatCheckBox->hide();
+        m_ui->hideCatButtonCheckBox->hide();
         m_ui->paletteLabel->hide();
         m_ui->paletteComboBox->hide();
         m_ui->catPackLabel->hide();
