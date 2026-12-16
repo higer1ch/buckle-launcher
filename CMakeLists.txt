@@ -51,15 +51,22 @@ if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
     )
 
     add_link_options(
-        # /LTCG allows for linking wholy optimizated programs
         # /MANIFEST:NO disables generating a manifest file, we instead provide our own
         # /STACK sets the stack reserve size, ATL's pack list needs 3-4 MiB as of November 2022, provide 8 MiB
-        "$<$<COMPILE_LANGUAGE:C,CXX>:/LTCG;/MANIFEST:NO;/STACK:8388608>"
+        "$<$<COMPILE_LANGUAGE:C,CXX>:/MANIFEST:NO;/STACK:8388608>"
     )
+
+    # Linking takes minutes with it, so it can be turned off for local builds. Releases must keep it
+    option(Launcher_WHOLE_PROGRAM_OPTIMIZATION "Optimize the whole program while linking (MSVC)" ON)
+
+    # /LTCG allows for linking wholy optimizated programs
+    if(Launcher_WHOLE_PROGRAM_OPTIMIZATION)
+        add_link_options("$<$<COMPILE_LANGUAGE:C,CXX>:/LTCG>")
+    endif()
 
     # /GL enables whole program optimizations
     # NOTE: With Clang, this is implemented as regular LTO and only used during linking
-    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    if(Launcher_WHOLE_PROGRAM_OPTIMIZATION AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
         add_compile_options("$<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:C,CXX>>:/GL>")
     endif()
 
