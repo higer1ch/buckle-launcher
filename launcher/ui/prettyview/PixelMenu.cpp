@@ -18,6 +18,8 @@ constexpr int BORDER = 2;
 constexpr int SIDE_MARGIN = 12;  // from the edge of a row to its icon, shortcut or arrow
 constexpr int ICON = 16;
 constexpr int ARROW = 12;
+constexpr int CHECK_FRAME = 2;
+constexpr QColor CHECK(0x85, 0xb5, 0x4a);
 constexpr int TEXT_LEFT = SIDE_MARGIN + ICON + 12;
 
 constexpr int HEADER_ICON = 32;
@@ -175,10 +177,15 @@ class MenuPainter : public QObject {
         const QRect iconRect(rect.left() + SIDE_MARGIN, rect.center().y() + 1 - ICON / 2, ICON, ICON);
         if (!enabled)
             p.setOpacity(0.4);
-        if (action->isCheckable() && action->isChecked())
-            p.drawPixmap(iconRect, QPixmap(":/buckle_view/check.png"));
-        else
-            iconOf(action).paint(&p, iconRect);
+        const QIcon icon = iconOf(action);
+        if (action->isCheckable() && action->isChecked()) {
+            // a frame around the icon, so that the face of the chosen account stays visible
+            if (icon.isNull())
+                p.drawPixmap(iconRect, QPixmap(":/buckle_view/check.png"));
+            else
+                paintFrame(p, iconRect);
+        }
+        icon.paint(&p, iconRect);
         p.setOpacity(1);
 
         QString text = action->text(), keys;
@@ -196,6 +203,16 @@ class MenuPainter : public QObject {
             p.drawPixmap(QRect(line.right() + 1 - ARROW, rect.center().y() + 1 - ARROW / 2, ARROW, ARROW), QPixmap(":/buckle_view/right.png"));
         else if (!keys.isEmpty())
             drawPixelText(p, line, Qt::AlignRight | Qt::AlignVCenter, keys, enabled ? DIM : DISABLED);
+    }
+
+    /// Around the rect, not inside: icons may be transparent
+    static void paintFrame(QPainter& p, const QRect& rect)
+    {
+        const QRect outer = rect.adjusted(-CHECK_FRAME, -CHECK_FRAME, CHECK_FRAME, CHECK_FRAME);
+        p.fillRect(outer.left(), outer.top(), outer.width(), CHECK_FRAME, CHECK);
+        p.fillRect(outer.left(), rect.bottom() + 1, outer.width(), CHECK_FRAME, CHECK);
+        p.fillRect(outer.left(), rect.top(), CHECK_FRAME, rect.height(), CHECK);
+        p.fillRect(rect.right() + 1, rect.top(), CHECK_FRAME, rect.height(), CHECK);
     }
 
     static void paintScroller(QPainter& p, const QRect& rect, const QString& arrow)
