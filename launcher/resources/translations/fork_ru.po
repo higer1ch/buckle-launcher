@@ -470,3 +470,959 @@ msgstr "Ещё"
 msgctxt "InstanceWindow"
 msgid "Stop"
 msgstr "Остановить"
+
+msgctxt "CustomPage"
+msgid "Custom"
+msgstr "Своя сборка"
+
+msgctxt "FTBImportAPP::ImportFTBPage"
+msgid "FTB App Import"
+msgstr "Импорт FTB App"
+
+msgctxt "ResourceDownload::ResourceDownloadDialog"
+msgid "Download %1"
+msgstr "Скачать %1"
+
+msgctxt "ResourceDownload::ResourceDownloadDialog"
+msgid "Confirm %1 to download"
+msgstr "Подтвердите %1 для загрузки"
+
+msgctxt "ResourceDownload::ResourceDownloadDialog"
+msgid "Opens a new popup to review your selected %1 and confirm your selection. Shortcut: Ctrl+Return"
+msgstr "Открывает окно, где можно проверить выбранные %1 и подтвердить выбор. Клавиши: Ctrl+Enter"
+
+msgctxt "ResourcePage"
+msgid "Filter options"
+msgstr "Фильтры"
+
+msgctxt "ResourceDownload::ResourcePage"
+msgid "Search for %1..."
+msgstr "Поиск: %1..."
+
+msgctxt "ResourceDownload::ResourcePage"
+msgid "Select %1 for download"
+msgstr "Выбрать %1 для загрузки"
+
+msgctxt "ResourceDownload::ResourcePage"
+msgid "Deselect %1 for download"
+msgstr "Убрать %1 из загрузки"
+
+msgctxt "ExternalToolsPage"
+msgid "<html><head/><body><p><a href=\"https://www.mcedit.net/\">MCEdit Website</a> - Used as world editor in the instance Worlds menu.</p></body></html>"
+msgstr "<html><head/><body><p><a href=\"https://www.mcedit.net/\">Сайт MCEdit</a> - Редактор миров, открывается из раздела «Миры» сборки.</p></body></html>"
+
+msgctxt "ExternalToolsPage"
+msgid "<html><head/><body><p><a href=\"https://www.ej-technologies.com/products/jprofiler/overview.html\">JProfiler Website</a></p></body></html>"
+msgstr "<html><head/><body><p><a href=\"https://www.ej-technologies.com/products/jprofiler/overview.html\">Сайт JProfiler</a></p></body></html>"
+
+msgctxt "ExternalToolsPage"
+msgid "<html><head/><body><p><a href=\"https://visualvm.github.io/\">VisualVM Website</a></p></body></html>"
+msgstr "<html><head/><body><p><a href=\"https://visualvm.github.io/\">Сайт VisualVM</a></p></body></html>"
+
+msgctxt "JavaPage"
+msgid "General"
+msgstr "Общие"
+
+msgctxt "ModFolderModel"
+msgid "Minecraft Versions"
+msgstr "Версии Minecraft"
+
+msgctxt "FlamePage"
+msgid "Filter options"
+msgstr "Фильтры"
+
+msgctxt "ModrinthPage"
+msgid "Filter options"
+msgstr "Фильтры"
+
+msgctxt "ReviewMessageBox"
+msgid "Confirm %1 selection"
+msgstr "Подтверждение: %1"
+
+msgctxt "ReviewMessageBox"
+msgid "You're about to download the following %1:"
+msgstr "Будут загружены %1:"
+
+msgctxt "ReviewMessageBox"
+msgid "Only %1 with a check will be downloaded!"
+msgstr "Загрузятся только отмеченные %1!"
+
+msgctxt "APIPage"
+msgid "Choose servers automatically"
+msgstr "Выбирать серверы автоматически"
+
+msgctxt "APIPage"
+msgid "Set servers to pineconemc.ru"
+msgstr "Использовать серверы pineconemc.ru"
+
+msgctxt "APIPage"
+msgid "Set servers to GitHub (new)"
+msgstr "Использовать серверы GitHub (новые)"
+
+msgctxt "APIPage"
+msgid "Set servers to GitHub (legacy)"
+msgstr "Использовать серверы GitHub (старые)"
+
+msgctxt "APIPage"
+msgid "Allows the launcher to download all CurseForge modpacks and mods directly"
+msgstr "Позволяет лаунчеру скачивать все сборки и моды с CurseForge напрямую"
+
+msgctxt "APIPage"
+msgid "Fetch CurseForge API key from official app"
+msgstr "Получить ключ API CurseForge из официального приложения"
+
+msgctxt "APIPage"
+msgid "Refresh on launch"
+msgstr "Обновлять при запуске"
+
+msgctxt "APIPage"
+msgid "&Ely.by Authentication"
+msgstr "&Авторизация Ely.by"
+
+msgctxt "APIPage"
+msgid "Note: you probably don't need to set this if logging in via Ely.by Authentication already works."
+msgstr "Примечание: если вход через Ely.by уже работает, менять это, скорее всего, не нужно."
+
+msgctxt "APIPage"
+msgid "Could not fetch API key"
+msgstr "Не удалось получить ключ API"
+
+msgctxt "APIPage"
+msgid "Could not fetch CurseForge API key:\n%1"
+msgstr "Не удалось получить ключ API CurseForge:\n%1"
+
+msgctxt "APIPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "AppearanceWidget"
+msgid "Hide cat button"
+msgstr "Скрыть кнопку с котом"
+
+msgctxt "BlockedModsDialog"
+msgid "All mods found"
+msgstr "Все моды найдены"
+
+msgctxt "CapeChange"
+msgid "Removing cape"
+msgstr "Снятие плаща"
+
+msgctxt "CapeChange"
+msgid "Equipping cape"
+msgstr "Надевание плаща"
+
+msgctxt "CustomCommands"
+msgid "<html><head/><body><p>Pre-launch command runs before the instance launches and post-exit command runs after it exits.</p><p>Both will be run in the launcher's working folder with extra environment variables:</p><ul><li>$INST_NAME - Name of the instance</li><li>$INST_ID - ID of the instance (its folder name)</li><li>$INST_DIR - absolute path of the instance</li><li>$INST_MC_DIR - absolute path of Minecraft</li><li>$INST_JAVA - Java binary used for launch</li><li>$INST_JAVA_ARGS - command-line parameters used for launch (warning: will not work correctly if arguments contain spaces)</li></ul><p>Wrapper command allows launching using an extra wrapper program (like 'optirun' on Linux)</p></body></html>"
+msgstr "<html><head/><body><p>Команда перед запуском выполняется до старта сборки, а команда после выхода — когда игра закрыта.</p><p>Обе выполняются в рабочей папке лаунчера с дополнительными переменными среды:</p><ul><li>$INST_NAME - название сборки</li><li>$INST_ID - ID сборки (имя её папки)</li><li>$INST_DIR - полный путь к сборке</li><li>$INST_MC_DIR - полный путь к Minecraft</li><li>$INST_JAVA - Java, с которой запускается игра</li><li>$INST_JAVA_ARGS - параметры командной строки для запуска (внимание: не сработает правильно, если в аргументах есть пробелы)</li></ul><p>Команда-обёртка запускает игру через дополнительную программу (например, 'optirun' в Linux)</p></body></html>"
+
+msgctxt "DataPack"
+msgid "Unrecognized"
+msgstr "Не распознан"
+
+msgctxt "DataPackFolderModel"
+msgid "Enable"
+msgstr "Вкл."
+
+msgctxt "DataPackFolderModel"
+msgid "Image"
+msgstr "Лого"
+
+msgctxt "DataPackPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "DataPackPage"
+msgid "Aborted"
+msgstr "Прервано"
+
+msgctxt "DataPackPage"
+msgid "Download stopped by user."
+msgstr "Загрузка остановлена пользователем."
+
+msgctxt "DataPackPage"
+msgid "The data pack updater was aborted!"
+msgstr "Обновление датапаков прервано!"
+
+msgctxt "DataPackPage"
+msgid "You are about to remove the metadata for %1 data packs.\nAre you sure?"
+msgstr "Будут удалены метаданные датапаков: %1.\nПродолжить?"
+
+msgctxt "ElyDeviceCodeStep"
+msgid "Logging in with Ely.by account(device code)."
+msgstr "Вход в аккаунт Ely.by (по коду)."
+
+msgctxt "ElyPatchTask"
+msgid "Preparing Ely.by patch..."
+msgstr "Подготовка патча Ely.by..."
+
+msgctxt "ElyPatchTask"
+msgid "Resolving authlib-injector"
+msgstr "Поиск authlib-injector"
+
+msgctxt "ElyPatchTask"
+msgid "Couldn't get recommended authlib-injector version"
+msgstr "Не удалось получить рекомендуемую версию authlib-injector"
+
+msgctxt "ElyStep"
+msgid "Logging in with Ely.by account."
+msgstr "Вход в аккаунт Ely.by."
+
+msgctxt "ElyYggdrasilTokenStep"
+msgid "Updating Yggdrasil token"
+msgstr "Обновление токена Yggdrasil"
+
+msgctxt "ElyYggdrasilTokenStep"
+msgid "Yggdrasil token update succeeded"
+msgstr "Токен Yggdrasil обновлён"
+
+msgctxt "ExportInstanceDialog"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ExportPackDialog"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ExportPackDialog"
+msgid "Task aborted"
+msgstr "Задача прервана"
+
+msgctxt "ExportPackDialog"
+msgid "The task has been aborted by the user."
+msgstr "Задача прервана пользователем."
+
+msgctxt "ExternalResourcesPage"
+msgid "You are about to remove %1 items.\nThis may be permanent and they will be gone from the folder.\n\nAre you sure?"
+msgstr "Будет удалено элементов: %1.\nОни исчезнут из папки, и вернуть их, возможно, не получится.\n\nПродолжить?"
+
+msgctxt "ExternalResourcesPage"
+msgid " (%1 installed, %2 selected)"
+msgstr " (установлено: %1, выбрано: %2)"
+
+msgctxt "ExternalToolsPage"
+msgid "MCEdit Application"
+msgstr "Программа MCEdit"
+
+msgctxt "ExternalToolsPage"
+msgid "MCEdit Folder"
+msgstr "Папка MCEdit"
+
+msgctxt "ExternalToolsPage"
+msgid "Error while checking MCEdit install:\n%1"
+msgstr "Ошибка при проверке MCEdit:\n%1"
+
+msgctxt "ExternalToolsPage"
+msgid "MCEdit setup seems to be OK"
+msgstr "MCEdit настроен правильно"
+
+msgctxt "ExtractNatives"
+msgid "Couldn't extract native jar '%1' to destination '%2'"
+msgstr "Не удалось распаковать '%1' в '%2'"
+
+msgctxt "FetchFlameAPIKey"
+msgid "Fetching API key from CurseForge app"
+msgstr "Получение ключа API из приложения CurseForge"
+
+msgctxt "ImgurUpload"
+msgid "Could not open file %1 for reading: %2"
+msgstr "Не удалось открыть файл %1 для чтения: %2"
+
+msgctxt "ImportPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "InstanceCreationTask"
+msgid "Error while creating new instance:\n%1"
+msgstr "Ошибка при создании сборки:\n%1"
+
+msgctxt "InstanceCreationTask"
+msgid "Error while creating new instance."
+msgstr "Ошибка при создании сборки."
+
+msgctxt "InstanceCreationTask"
+msgid "Removing old conflicting files..."
+msgstr "Удаление старых конфликтующих файлов..."
+
+msgctxt "InstanceCreationTask"
+msgid "Failed to remove old conflicting files."
+msgstr "Не удалось удалить старые конфликтующие файлы."
+
+msgctxt "InstanceCreationTask"
+msgid "Skip"
+msgstr "Пропустить"
+
+msgctxt "InstanceCreationTask"
+msgid "Could not download game files: %1"
+msgstr "Не удалось скачать файлы игры: %1"
+
+msgctxt "InstanceCreationTask"
+msgid "Downloading game files"
+msgstr "Загрузка файлов игры"
+
+msgctxt "Java::ArchiveDownloadTask"
+msgid "Unable to open supplied zip file."
+msgstr "Не удалось открыть zip-архив."
+
+msgctxt "Java::InstallDialog"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "JavaSettingsWidget"
+msgid "Warn when there is not enough memory available"
+msgstr "Предупреждать, если не хватает свободной памяти"
+
+msgctxt "JavaSettingsWidget"
+msgid "Some arguments may not be available depending on Java version"
+msgstr "Некоторые аргументы могут не работать в этой версии Java"
+
+msgctxt "JavaSettingsWidget"
+msgid "Use Mojang optimized defaults"
+msgstr "Использовать оптимальные настройки Mojang"
+
+msgctxt "JavaSettingsWidget"
+msgid "None"
+msgstr "Нет"
+
+msgctxt "JavaSettingsWidget"
+msgid "Java Arguments chosen by launcher:"
+msgstr "Аргументы Java, выбранные лаунчером:"
+
+msgctxt "JavaSettingsWidget"
+msgid "Garbage collector preset:"
+msgstr "Сборщик мусора:"
+
+msgctxt "JavaSettingsWidget"
+msgid "Custom Java Arguments:"
+msgstr "Свои аргументы Java:"
+
+msgctxt "JavaSettingsWidget"
+msgid "Cannot determine"
+msgstr "Не удалось определить"
+
+msgctxt "JavaSettingsWidget"
+msgid "Set a valid Java path or launch the game first"
+msgstr "Укажите правильный путь к Java или сначала запустите игру"
+
+msgctxt "LaunchController"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "LaunchController"
+msgid "In order to play Minecraft, you must have at least one account added. Would you like to open the account manager to add an account now?"
+msgstr "Чтобы играть в Minecraft, нужна хотя бы одна учётная запись. Открыть управление учётными записями и добавить её сейчас?"
+
+msgctxt "LaunchController"
+msgid "This account does not own Minecraft.\nIf you do not own the game, you must use an Ely.by or Offline account"
+msgstr "На этой учётной записи нет Minecraft.\nЕсли игра не куплена, используйте запись Ely.by или автономную"
+
+msgctxt "LauncherPage"
+msgid "&Auto Java Download:"
+msgstr "&Автозагрузка Java:"
+
+msgctxt "LauncherPage"
+msgid "&Mods:"
+msgstr "&Моды:"
+
+msgctxt "LauncherPage"
+msgid "&Icons:"
+msgstr "&Значки:"
+
+msgctxt "LauncherPage"
+msgid "Retry Limit:"
+msgstr "Число повторных попыток:"
+
+msgctxt "LegacyFTB::ListModel"
+msgid "Public Modpack"
+msgstr "Публичная сборка"
+
+msgctxt "LegacyFTB::ListModel"
+msgid "Third Party Modpack"
+msgstr "Сторонняя сборка"
+
+msgctxt "LegacyFTB::ListModel"
+msgid "Private Modpack"
+msgstr "Приватная сборка"
+
+msgctxt "LegacyFTB::Page"
+msgid "Task aborted"
+msgstr "Задача прервана"
+
+msgctxt "LegacyFTB::Page"
+msgid "The task has been aborted by the user."
+msgstr "Задача прервана пользователем."
+
+msgctxt "MMCZip::ExportToZipTask"
+msgid "Could not create file"
+msgstr "Не удалось создать файл"
+
+msgctxt "MMCZip::ExportToZipTask"
+msgid "Could not add:"
+msgstr "Не удалось добавить:"
+
+msgctxt "MMCZip::ExportToZipTask"
+msgid "Could not read and compress %1"
+msgstr "Не удалось прочитать и сжать %1"
+
+msgctxt "MMCZip::ExportToZipTask"
+msgid "A zip error occurred"
+msgstr "Ошибка архива zip"
+
+msgctxt "MMCZip::ExtractZipTask"
+msgid "Failed to enumerate files in archive"
+msgstr "Не удалось прочитать список файлов в архиве"
+
+msgctxt "MMCZip::ExtractZipTask"
+msgid "Failed to extract file %1 to %2"
+msgstr "Не удалось распаковать файл %1 в %2"
+
+msgctxt "MMCZip::ExtractZipTask"
+msgid "Failed to parse file %1"
+msgstr "Не удалось разобрать файл %1"
+
+msgctxt "MSADeviceCodeStep"
+msgid "Task aborted"
+msgstr "Задача прервана"
+
+msgctxt "MSAStep"
+msgid "OAuth2 user authentication failed."
+msgstr "Не удалось войти через OAuth2."
+
+msgctxt "MSAStep"
+msgid "OAuth2 user authentication failed - client identification has changed."
+msgstr "Не удалось войти через OAuth2: изменился идентификатор клиента."
+
+msgctxt "MSAStep"
+msgid "OAuth2 user authentication failed - refresh token is empty."
+msgstr "Не удалось войти через OAuth2: токен обновления пуст."
+
+msgctxt "MainWindow"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "MainWindow"
+msgid "Task aborted"
+msgstr "Задача прервана"
+
+msgctxt "MainWindow"
+msgid "The task has been aborted by the user."
+msgstr "Задача прервана пользователем."
+
+msgctxt "MainWindow"
+msgid "&Instances"
+msgstr "&Сборки"
+
+msgctxt "MainWindow"
+msgid "Launcher &Root"
+msgstr "&Папка лаунчера"
+
+msgctxt "MainWindow"
+msgid "&Central Mods"
+msgstr "&Общие моды"
+
+msgctxt "MainWindow"
+msgid "Open the central mods folder in a file browser."
+msgstr "Открыть общую папку модов в проводнике."
+
+msgctxt "MainWindow"
+msgid "Instance Icons"
+msgstr "Значки сборок"
+
+msgctxt "MainWindow"
+msgid "Logs"
+msgstr "Журналы"
+
+msgctxt "MainWindow"
+msgid "I&con Theme"
+msgstr "Тема &значков"
+
+msgctxt "MainWindow"
+msgid "Cat Packs"
+msgstr "Наборы котов"
+
+msgctxt "MainWindow"
+msgid "Metadata cache clear Failed!\nTo clear the metadata cache manually, press Folders -> View Launcher Root Folder, and after closing the launcher delete the folder named \"meta\"\n"
+msgstr "Не удалось очистить кэш метаданных!\nЧтобы сделать это вручную, откройте папку лаунчера через меню «Папки», закройте лаунчер и удалите папку \"meta\"\n"
+
+msgctxt "MainWindow"
+msgid "Rename Instance"
+msgstr "Переименовать сборку"
+
+msgctxt "ManagedPackPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ManagedPackPage"
+msgid "Task aborted"
+msgstr "Задача прервана"
+
+msgctxt "ManagedPackPage"
+msgid "The task has been aborted by the user."
+msgstr "Задача прервана пользователем."
+
+msgctxt "MinecraftSettingsWidget"
+msgid "Ely.by patch"
+msgstr "Патч Ely.by"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "Download and apply Ely.by game patch:"
+msgstr "Скачивать и применять патч Ely.by:"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "Always"
+msgstr "Всегда"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "When using Ely.by or Offline account only"
+msgstr "Только с учётной записью Ely.by или автономной"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "When using Ely.by account only"
+msgstr "Только с учётной записью Ely.by"
+
+msgctxt "MinecraftSettingsWidget"
+msgid "Never"
+msgstr "Никогда"
+
+msgctxt "ModFolderModel"
+msgid "Enable"
+msgstr "Вкл."
+
+msgctxt "ModFolderModel"
+msgid "Image"
+msgstr "Лого"
+
+msgctxt "ModFolderModel"
+msgid "Folder"
+msgstr "Папка"
+
+msgctxt "ModFolderModel"
+msgid "Confirm enable"
+msgstr "Включить зависимости?"
+
+msgctxt "ModFolderModel"
+msgid "The enabled mod(s) require %n mod(s).\n"
+msgstr "Включённым модам нужны другие моды, их количество: %n.\n"
+
+msgctxt "ModFolderModel"
+msgid "Would you like to enable them as well?\nIgnoring them may break the game."
+msgstr "Включить и их?\nБез них игра может не запуститься."
+
+msgctxt "ModFolderModel"
+msgid "Only Enable Selected"
+msgstr "Включить только выбранные"
+
+msgctxt "ModFolderModel"
+msgid "Enable Required"
+msgstr "Включить нужные"
+
+msgctxt "ModFolderModel"
+msgid "Confirm disable"
+msgstr "Выключить зависимые моды?"
+
+msgctxt "ModFolderModel"
+msgid "The disabled mod(s) are required by %n mod(s).\n"
+msgstr "Выключенные моды нужны другим модам, их количество: %n.\n"
+
+msgctxt "ModFolderModel"
+msgid "Would you like to disable them as well?\nIgnoring them may break the game."
+msgstr "Выключить и их?\nИначе игра может не запуститься."
+
+msgctxt "ModFolderModel"
+msgid "Only Disable Selected"
+msgstr "Выключить только выбранные"
+
+msgctxt "ModFolderModel"
+msgid "Disable Required"
+msgstr "Выключить зависимые"
+
+msgctxt "ModFolderPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ModFolderPage"
+msgid "Aborted"
+msgstr "Прервано"
+
+msgctxt "ModFolderPage"
+msgid "Download stopped by user."
+msgstr "Загрузка остановлена пользователем."
+
+msgctxt "ModFolderPage"
+msgid "The mod updater was aborted!"
+msgstr "Обновление модов прервано!"
+
+msgctxt "ModMinecraftJar"
+msgid "Failed to create the custom Minecraft jar file."
+msgstr "Не удалось создать изменённый jar-файл Minecraft."
+
+msgctxt "Net::NetRequest"
+msgid "Requesting %1"
+msgstr "Запрос %1"
+
+msgctxt "Net::NetRequest"
+msgid "unknown"
+msgstr "неизвестно"
+
+msgctxt "Net::NetRequest"
+msgid "%1 /s (%2)"
+msgstr "%1/с (%2)"
+
+msgctxt "Net::NetRequest"
+msgid "0 B/s"
+msgstr "0 Б/с"
+
+msgctxt "Net::NetRequest"
+msgid "Request Rate Limited for %n second(s): Retry After %1"
+msgstr "Сервер просит подождать, секунд: %n. Повтор после %1"
+
+msgctxt "Net::NetRequest"
+msgid "Rate Limited: Waiting %n second(s)"
+msgstr "Слишком много запросов. Осталось ждать, секунд: %n"
+
+msgctxt "PostLaunchCommand"
+msgid "Running Post-Launch command: %1"
+msgstr "Выполняется команда после выхода: %1"
+
+msgctxt "PostLaunchCommand"
+msgid "Post-Launch command failed with code %1.\n\n"
+msgstr "Команда после выхода завершилась с ошибкой, код %1.\n\n"
+
+msgctxt "PostLaunchCommand"
+msgid "Post-Launch command ran successfully.\n\n"
+msgstr "Команда после выхода выполнена.\n\n"
+
+msgctxt "PreLaunchCommand"
+msgid "Running Pre-Launch command: %1"
+msgstr "Выполняется команда перед запуском: %1"
+
+msgctxt "PreLaunchCommand"
+msgid "Pre-Launch command failed with code %1.\n\n"
+msgstr "Команда перед запуском завершилась с ошибкой, код %1.\n\n"
+
+msgctxt "PreLaunchCommand"
+msgid "Pre-Launch command ran successfully.\n\n"
+msgstr "Команда перед запуском выполнена.\n\n"
+
+msgctxt "QObject"
+msgid "The task has been aborted by the user."
+msgstr "Задача прервана пользователем."
+
+msgctxt "QObject"
+msgid "%1 may be used instead because the Java version is too old"
+msgstr "Вместо этого может использоваться %1: версия Java слишком старая"
+
+msgctxt "QObject"
+msgid "Unknown format version!"
+msgstr "Неизвестная версия формата!"
+
+msgctxt "QObject"
+msgid "Couldn't open %1 for reading: %2"
+msgstr "Не удалось открыть %1 для чтения: %2"
+
+msgctxt "QObject"
+msgid "Couldn't parse %1 as json: %2"
+msgstr "Не удалось разобрать %1 как json: %2"
+
+msgctxt "QObject"
+msgid "Invalid order file version, expected %1"
+msgstr "Неверная версия файла порядка, ожидалась %1"
+
+msgctxt "QObject"
+msgid "Network error: %1"
+msgstr "Ошибка сети: %1"
+
+msgctxt "QObject"
+msgid "Error: %1 returned unexpected status code %2 %3"
+msgstr "Ошибка: %1 вернул неожиданный код %2 %3"
+
+msgctxt "QObject"
+msgid "Path is empty"
+msgstr "Путь не указан"
+
+msgctxt "QObject"
+msgid "Path does not seem to be a MCEdit path"
+msgstr "Похоже, по этому пути нет MCEdit"
+
+msgctxt "QObject"
+msgid "Logs upload aborted"
+msgstr "Отправка журналов прервана"
+
+msgctxt "Resource"
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgctxt "ResourceDownload::DataPackDownloadDialog"
+msgid "data packs"
+msgstr "датапаки"
+
+msgctxt "ResourceDownload::DataPackResourcePage"
+msgid "data packs"
+msgstr "датапаки"
+
+msgctxt "ResourceDownload::DataPackResourcePage"
+msgid "data pack"
+msgstr "датапак"
+
+msgctxt "ResourceDownload::ModDownloadDialog"
+msgid "mods"
+msgstr "моды"
+
+msgctxt "ResourceDownload::ModPage"
+msgid "mods"
+msgstr "моды"
+
+msgctxt "ResourceDownload::ModPage"
+msgid "mod"
+msgstr "мод"
+
+msgctxt "ResourceDownload::ResourceDownloadDialog"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ResourceDownload::ResourceDownloadDialog"
+msgid "You have %1 selected resources.\nAre you sure you want to close this dialog?"
+msgstr "Выбрано ресурсов: %1.\nТочно закрыть это окно?"
+
+msgctxt "ResourceDownload::ResourcePackDownloadDialog"
+msgid "resource packs"
+msgstr "ресурспаки"
+
+msgctxt "ResourceDownload::ResourcePackResourcePage"
+msgid "resource packs"
+msgstr "ресурспаки"
+
+msgctxt "ResourceDownload::ResourcePackResourcePage"
+msgid "resource pack"
+msgstr "ресурспак"
+
+msgctxt "ResourceDownload::ResourcePage"
+msgid "resources"
+msgstr "ресурсы"
+
+msgctxt "ResourceDownload::ResourcePage"
+msgid "resource"
+msgstr "ресурс"
+
+msgctxt "ResourceDownload::ShaderPackDownloadDialog"
+msgid "shader packs"
+msgstr "шейдеры"
+
+msgctxt "ResourceDownload::ShaderPackResourcePage"
+msgid "shader packs"
+msgstr "шейдеры"
+
+msgctxt "ResourceDownload::ShaderPackResourcePage"
+msgid "shader pack"
+msgstr "шейдер"
+
+msgctxt "ResourceDownload::TexturePackDownloadDialog"
+msgid "texture packs"
+msgstr "текстурпаки"
+
+msgctxt "ResourceDownload::TexturePackResourcePage"
+msgid "texture packs"
+msgstr "текстурпаки"
+
+msgctxt "ResourceDownload::TexturePackResourcePage"
+msgid "texture pack"
+msgstr "текстурпак"
+
+msgctxt "ResourceFolderModel"
+msgid "Enable"
+msgstr "Вкл."
+
+msgctxt "ResourceFolderModel"
+msgid "\nWarning: This resource is symbolically linked from elsewhere. Editing it will also change the original.\nCanonical Path: %1"
+msgstr "\nВнимание: это символическая ссылка на файл в другом месте. Изменения затронут и оригинал.\nНастоящий путь: %1"
+
+msgctxt "ResourceFolderModel"
+msgid "\nWarning: This resource is hard linked elsewhere. Editing it will also change the original."
+msgstr "\nВнимание: это жёсткая ссылка на файл в другом месте. Изменения затронут и оригинал."
+
+msgctxt "ResourcePackFolderModel"
+msgid "Enable"
+msgstr "Вкл."
+
+msgctxt "ResourcePackFolderModel"
+msgid "Image"
+msgstr "Лого"
+
+msgctxt "ResourcePackPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ResourcePackPage"
+msgid "Aborted"
+msgstr "Прервано"
+
+msgctxt "ResourcePackPage"
+msgid "Download stopped by user."
+msgstr "Загрузка остановлена пользователем."
+
+msgctxt "ResourcePackPage"
+msgid "The resource pack updater was aborted!"
+msgstr "Обновление ресурспаков прервано!"
+
+msgctxt "ResourcePackPage"
+msgid "You are about to remove the metadata for %1 resource packs.\nAre you sure?"
+msgstr "Будут удалены метаданные ресурспаков: %1.\nПродолжить?"
+
+msgctxt "ResourceUpdateDialog"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ScreenshotsPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ScreenshotsPage"
+msgid "The task has been aborted by the user."
+msgstr "Задача прервана пользователем."
+
+msgctxt "ScreenshotsPage"
+msgid "Screenshots upload aborted"
+msgstr "Отправка снимков прервана"
+
+msgctxt "ScreenshotsPage"
+msgid "You are about to delete %1 screenshots.\nThis may be permanent and they will be gone from the folder.\n\nAre you sure?"
+msgstr "Будет удалено снимков: %1.\nОни исчезнут из папки, и вернуть их, возможно, не получится.\n\nПродолжить?"
+
+msgctxt "ShaderPackPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "ShaderPackPage"
+msgid "Aborted"
+msgstr "Прервано"
+
+msgctxt "ShaderPackPage"
+msgid "Download stopped by user."
+msgstr "Загрузка остановлена пользователем."
+
+msgctxt "ShaderPackPage"
+msgid "The shader pack updater was aborted!"
+msgstr "Обновление шейдеров прервано!"
+
+msgctxt "ShaderPackPage"
+msgid "You are about to remove the metadata for %1 shader packs.\nAre you sure?"
+msgstr "Будут удалены метаданные шейдеров: %1.\nПродолжить?"
+
+msgctxt "SkinDelete"
+msgid "Deleting skin"
+msgstr "Удаление скина"
+
+msgctxt "SkinManageDialog"
+msgid "failed to parse get user UUID response"
+msgstr "не удалось разобрать ответ с UUID игрока"
+
+msgctxt "SkinManageDialog"
+msgid "failed to parse get user profile response"
+msgstr "не удалось разобрать ответ с профилем игрока"
+
+msgctxt "SkinUpload"
+msgid "Uploading skin"
+msgstr "Отправка скина"
+
+msgctxt "Technic::SingleZipPackInstallTask"
+msgid "Failed to extract modpack"
+msgstr "Не удалось распаковать сборку"
+
+msgctxt "Technic::SolderPackInstallTask"
+msgid "Failed to extract modpack"
+msgstr "Не удалось распаковать сборку"
+
+msgctxt "Technic::TechnicPackProcessor"
+msgid "Unable to open \"bin/modpack.jar\" file!"
+msgstr "Не удалось открыть файл \"bin/modpack.jar\"!"
+
+msgctxt "Technic::TechnicPackProcessor"
+msgid "Unable to open \"fmlversion.properties\"!"
+msgstr "Не удалось открыть \"fmlversion.properties\"!"
+
+msgctxt "Technic::TechnicPackProcessor"
+msgid "Unable to open \"version.json\"!"
+msgstr "Не удалось открыть \"version.json\"!"
+
+msgctxt "Technic::TechnicPackProcessor"
+msgid "Unable to open \"forgeversion.properties\""
+msgstr "Не удалось открыть \"forgeversion.properties\""
+
+msgctxt "TexturePackFolderModel"
+msgid "Enable"
+msgstr "Вкл."
+
+msgctxt "TexturePackFolderModel"
+msgid "Image"
+msgstr "Лого"
+
+msgctxt "TexturePackPage"
+msgid "Abort"
+msgstr "Прервать"
+
+msgctxt "TexturePackPage"
+msgid "Aborted"
+msgstr "Прервано"
+
+msgctxt "TexturePackPage"
+msgid "Download stopped by user."
+msgstr "Загрузка остановлена пользователем."
+
+msgctxt "TexturePackPage"
+msgid "The texture pack updater was aborted!"
+msgstr "Обновление текстурпаков прервано!"
+
+msgctxt "TexturePackPage"
+msgid "You are about to remove the metadata for %1 texture packs.\nAre you sure?"
+msgstr "Будут удалены метаданные текстурпаков: %1.\nПродолжить?"
+
+msgctxt "VersionPage"
+msgid "Couldn't load the instance profile."
+msgstr "Не удалось загрузить профиль сборки."
+
+msgctxt "WideBar"
+msgid "Customize toolbar actions"
+msgstr "Настроить кнопки панели"
+
+msgctxt "WorldList"
+msgid "This world is symbolically linked from elsewhere."
+msgstr "Этот мир — символическая ссылка на другое место."
+
+msgctxt "WorldList"
+msgid "\nThis world is hard linked elsewhere."
+msgstr "\nЭтот мир связан жёсткой ссылкой с другим местом."
+
+msgctxt "WorldList"
+msgid "Warning: This world is symbolically linked from elsewhere. Editing it will also change the original.\nCanonical Path: %1"
+msgstr "Внимание: этот мир — символическая ссылка на другое место. Изменения затронут и оригинал.\nНастоящий путь: %1"
+
+msgctxt "WorldList"
+msgid "Warning: This world is hard linked elsewhere. Editing it will also change the original."
+msgstr "Внимание: этот мир связан жёсткой ссылкой с другим местом. Изменения затронут и оригинал."
+
+msgctxt "WorldList"
+msgid "Info"
+msgstr "Инфо"
+
+msgctxt "WorldList"
+msgid "Information and warnings about the world."
+msgstr "Сведения и предупреждения о мире."
+
+msgctxt "WorldListPage"
+msgid "Open World in MCEdit"
+msgstr "Открыть мир в MCEdit"
+
+msgctxt "WorldListPage"
+msgid "No MCEdit found or set up!"
+msgstr "MCEdit не найден или не настроен!"
+
+msgctxt "WorldListPage"
+msgid "You do not have MCEdit set up or it was moved.\nYou can set it up in the global settings."
+msgstr "MCEdit не настроен или был перемещён.\nУказать его можно в общих настройках."
+
+msgctxt "WorldListPage"
+msgid "MCEdit failed to start!"
+msgstr "MCEdit не запустился!"
+
+msgctxt "WorldListPage"
+msgid "MCEdit failed to start.\nIt may be necessary to reinstall it."
+msgstr "MCEdit не запустился.\nВозможно, его нужно переустановить."
