@@ -317,6 +317,21 @@ class HorizonTest : public QObject {
         QVERIFY(list.readAll().startsWith("# kept\n"));
     }
 
+    void mods_refusals()
+    {
+        const QString log =
+            "[01:34:35] [Render thread/INFO]: loading mods\n"
+            "[01:34:36] [Render thread/WARN]: wasm mod zoom refused: imports `ClientHost::clipboard_text`, which wasm mods may no "
+            "longer use: rebuild it with this game's mod API, without calling it\r\n"
+            "[01:34:37] [Render thread/WARN]: mod load refused: something without an id\n"
+            "[01:34:38] [Render thread/WARN]: wasm mod other_mod refused: bad\n";
+        auto refused = Mods::parseRefusals(log);
+        QCOMPARE(refused.size(), 2);
+        QVERIFY(refused.value("zoom").startsWith("imports `ClientHost::clipboard_text`"));
+        QVERIFY(!refused.value("zoom").endsWith('\r'));
+        QCOMPARE(refused.value("other_mod"), QString("bad"));
+    }
+
     void pack_manifest()
     {
         const QByteArray good =

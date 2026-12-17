@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QSaveFile>
 
 #include <toml++/toml.h>
@@ -187,6 +188,27 @@ QList<Installed> scan(const QString& gameDir)
         }
     }
     return out;
+}
+
+QMap<QString, QString> parseRefusals(const QString& log)
+{
+    // e.g. "[01:34:36] [Render thread/WARN]: wasm mod zoom refused: imports `ClientHost::clipboard_text`, which ..."
+    static const QRegularExpression line(R"(\b(?:wasm|native) mod ([a-z0-9_]{1,64}) refused: (.+)$)", QRegularExpression::MultilineOption);
+    QMap<QString, QString> out;
+    auto it = line.globalMatch(log);
+    while (it.hasNext()) {
+        const auto m = it.next();
+        out[m.captured(1)] = m.captured(2).trimmed();
+    }
+    return out;
+}
+
+QMap<QString, QString> refusals(const QString& gameDir)
+{
+    QFile f(FS::PathCombine(gameDir, "logs", "latest.log"));
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    return parseRefusals(QString::fromUtf8(f.readAll()));
 }
 
 }  // namespace Horizon::Mods

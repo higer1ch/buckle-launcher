@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "HorizonModsPage.h"
 
+#include <QColor>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -75,6 +76,7 @@ void HorizonModsPage::refresh()
 {
     m_filling = true;
     m_list->clear();
+    const auto refused = Horizon::Mods::refusals(m_instance->gameRoot());
     for (const auto& mod : Horizon::Mods::scan(m_instance->gameRoot())) {
         auto item = new QTreeWidgetItem(m_list);
         item->setText(ColName, mod.manifest.name);
@@ -85,6 +87,11 @@ void HorizonModsPage::refresh()
             note = tr("Can't be read: %1").arg(mod.problem);
         else if (mod.manifest.native)
             note = tr("Native mod: needs building, which Buckle can't do yet");
+        if (mod.enabled && refused.contains(mod.manifest.id)) {
+            note = tr("The game did not load it last time: %1").arg(refused.value(mod.manifest.id));
+            item->setForeground(ColNote, QColor(0xE0, 0x6C, 0x5C));
+            item->setToolTip(ColNote, note + "\n\n" + tr("Usually the mod was made for an older Horizon: look for a newer version, or ask its author."));
+        }
         item->setText(ColNote, note);
         item->setToolTip(ColName, mod.manifest.description);
         item->setData(ColName, Qt::UserRole, mod.manifest.id);

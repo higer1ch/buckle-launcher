@@ -3,6 +3,7 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 
@@ -42,6 +43,12 @@ QStringList enabledIds(const QString& gameDir);
 bool setEnabled(const QString& gameDir, const QString& id, bool enabled);
 
 QString modsDir(const QString& gameDir);
+
+/// The mods the game would not load the last time it ran, by id, with its reason, read from the log
+/// lines "wasm mod <id> refused: <reason>" (logs/latest.log in the game folder).
+QMap<QString, QString> refusals(const QString& gameDir);
+/// The same, from the text of a log.
+QMap<QString, QString> parseRefusals(const QString& log);
 QString nativeModsDir(const QString& gameDir);
 QString listFile(const QString& gameDir);
 

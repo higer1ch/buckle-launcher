@@ -16,6 +16,7 @@
 
 #include "Markdown.h"
 #include "horizon/HorizonInstallTasks.h"
+#include "horizon/HorizonMods.h"
 #include "horizon/HorizonStore.h"
 #include "minecraft/MinecraftInstance.h"
 #include "ui/dialogs/ProgressDialog.h"
@@ -191,6 +192,12 @@ void HorizonCatalogDialog::selected()
     head += "</p>";
     if (!ok)
         head += QString("<p><b>%1</b></p>").arg(why.toHtmlEscaped());
+    const auto refused = Mods::refusals(m_instance->gameRoot());
+    if (refused.contains(p->id))
+        head += QString("<p><b>%1</b></p>")
+                    .arg(tr("This game did not load it last time: %1. A newer version may work; if not, it was made for an older Horizon.")
+                             .arg(refused.value(p->id))
+                             .toHtmlEscaped());
     m_details->setHtml(head + markdownToHTML(p->description));
     m_install->setEnabled(ok);
 }
