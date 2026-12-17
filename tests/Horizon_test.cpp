@@ -5,7 +5,15 @@
 #include <QJsonDocument>
 #include <QTest>
 
+#include <QCryptographicHash>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QTemporaryDir>
+
 #include <horizon/Ed25519.h>
+#include <horizon/HorizonCatalog.h>
+#include <horizon/HorizonInstanceTasks.h>
+#include <horizon/HorizonMods.h>
 #include <horizon/HorizonDist.h>
 #include <horizon/Minisign.h>
 
@@ -167,6 +175,172 @@ class HorizonTest : public QObject {
                  QString("https://dl.playhorizon.dev/nightly-2026-12-13-7ec3f5b/horizon-windows-x64.zip"));
         QCOMPARE(Dist::fill(Dist::builtInBase(), "dist", "roles-1.json"), QString("https://dl.playhorizon.dev/dist/roles-1.json"));
         QCOMPARE(Dist::fill(Dist::builtInBase(), "a/b", "c d?"), QString("https://dl.playhorizon.dev/a%2Fb/c%20d%3F"));
+    }
+
+    // ---------------------------------------------------------------- catalog
+
+    static QJsonObject version(const QJsonObject& file, const QString& v = "1.0.0")
+    {
+        return QJsonObject{ { "version", v }, { "game", "26.3" }, { "capabilities", QJsonArray{ "registries" } }, { "file", file } };
+    }
+
+    QJsonObject realFile()
+    {
+        auto data = read("flesh_to_leather-1.0.0.hmod");
+        return QJsonObject{
+            { "name", "flesh_to_leather-1.0.0.hmod" },
+            { "url", "https://github.com/horizon-rust/horizon-mods/releases/download/flesh_to_leather-1.0.0/flesh_to_leather-1.0.0.hmod" },
+            { "size", data.size() },
+            { "sha256", QString(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()) },
+            { "signature",
+              "untrusted comment: signature from rsign secret key\n"
+              "RUSGDRCSH4aQXlr7W0IVfi1Pof8JyHEwpeKc0gS+VmV0zCNLytuZx/LaxT8ipLyvbwziDyTr/4R20rrfw2LQGZPLA3a5AzWM9AU=\n"
+              "trusted comment: flesh_to_leather 1.0.0\n"
+              "KlTveC+S+U/E3E5BXxV6ToQq0Qy7tVdgvosSW0UZkCGImkXcXw5G8gg5opRVVKbEb737HRr1zKKeP2uQO84SCw==" }
+        };
+    }
+
+    QByteArray indexJson(QJsonArray projects, QJsonArray revoked = {}, int schema = 1)
+    {
+        return QJsonDocument(QJsonObject{ { "schema", schema }, { "projects", projects }, { "revoked", revoked } }).toJson();
+    }
+
+    QJsonObject fleshProject(const QJsonObject& file)
+    {
+        return QJsonObject{ { "id", "flesh_to_leather" },
+                            { "kind", "mod" },
+                            { "name", "Flesh to Leather" },
+                            { "key", "RWSGDRCSH4aQXiul9gcYYshIYBmd+NcHK1iUWDTpVBF0WRokEBZIyrFr" },
+                            { "versions", QJsonArray{ version(file) } } };
+    }
+
+    void catalog_parseIndex()
+    {
+        QString error;
+        QVERIFY(!Catalog::parseIndex(indexJson({}, {}, 2), &error));
+        QVERIFY(!Catalog::parseIndex("not json", &error));
+
+        auto good = realFile();
+        auto badUrl = good;
+        badUrl["url"] = "https://example.com/flesh_to_leather-1.0.0.hmod";
+        auto badName = good;
+        badName["name"] = "../evil.hmod";
+        auto noSignature = good;
+        noSignature.remove("signature");
+        auto shader = QJsonObject{ { "id", "neat_shader" }, { "kind", "shader" }, { "versions", QJsonArray{ version(QJsonObject{
+            { "name", "neat.hshader" },
+            { "url", "https://github.com/someone/neat/releases/download/v1/neat.hshader" },
+            { "size", 10 },
+            { "sha256", QString(64, 'a') } }) } } };
+
+        auto index = Catalog::parseIndex(indexJson({ fleshProject(good), shader,
+                                                     QJsonObject{ { "id", "bad_url" }, { "kind", "mod" }, { "versions", QJsonArray{ version(badUrl) } } },
+                                                     QJsonObject{ { "id", "bad_name" }, { "kind", "mod" }, { "versions", QJsonArray{ version(badName) } } },
+                                                     QJsonObject{ { "id", "Bad Id" }, { "kind", "mod" }, { "versions", QJsonArray{ version(good) } } } }),
+                                         &error);
+        QVERIFY2(index, qPrintable(error));
+        QCOMPARE(index->projects.size(), 2);
+        QVERIFY(index->project("flesh_to_leather"));
+        QVERIFY(index->project("neat_shader"));
+
+        // a signed project's version without a signature is left out, and so is the project
+        auto unsigned_ = Catalog::parseIndex(indexJson({ fleshProject(noSignature) }), &error);
+        QVERIFY(unsigned_);
+        QCOMPARE(unsigned_->projects.size(), 0);
+
+        // an id listed twice is left out entirely
+        auto twice = Catalog::parseIndex(indexJson({ fleshProject(good), fleshProject(good) }), &error);
+        QVERIFY(twice);
+        QCOMPARE(twice->projects.size(), 0);
+    }
+
+    void catalog_checkFile()
+    {
+        QString error;
+        auto index = Catalog::parseIndex(indexJson({ fleshProject(realFile()) }), &error);
+        QVERIFY2(index, qPrintable(error));
+        const auto& project = *index->project("flesh_to_leather");
+        const auto& version = project.versions.first();
+        auto data = read("flesh_to_leather-1.0.0.hmod");
+
+        QString why;
+        QVERIFY(Catalog::canInstall(project, version, "26.3", &why));
+        QVERIFY(!Catalog::canInstall(project, version, "26.4", &why));
+        QVERIFY2(Catalog::checkFile(*index, project, version, data, &why), qPrintable(why));
+
+        auto changed = data;
+        changed[100] = char(changed[100] ^ 1);
+        QVERIFY(!Catalog::checkFile(*index, project, version, changed, &why));
+
+        // the index says another version than the mod's own manifest
+        auto other = version;
+        other.version = "2.0.0";
+        QVERIFY(!Catalog::checkFile(*index, project, other, data, &why));
+
+        // taken down
+        auto revoked = Catalog::parseIndex(
+            indexJson({ fleshProject(realFile()) }, QJsonArray{ QJsonObject{ { "id", "flesh_to_leather" }, { "reason", "malware" } } }), &error);
+        QVERIFY(!Catalog::checkFile(*revoked, *revoked->project("flesh_to_leather"), version, data, &why));
+        QVERIFY(why.contains("malware"));
+
+        // native mods are not installed
+        auto native = project;
+        native.kind = "native-mod";
+        QVERIFY(!Catalog::canInstall(native, version, "26.3", &why));
+
+        QTemporaryDir dir;
+        QCOMPARE(Catalog::installPath(dir.path(), project, version), dir.path() + "/horizon-mods/flesh_to_leather.hmod");
+    }
+
+    void mods_enable()
+    {
+        QTemporaryDir dir;
+        QDir(dir.path()).mkpath("horizon-mods");
+        QFile::copy(m_data.filePath("flesh_to_leather-1.0.0.hmod"), dir.path() + "/horizon-mods/flesh_to_leather.hmod");
+        {
+            QFile list(Mods::listFile(dir.path()));
+            QVERIFY(list.open(QIODevice::WriteOnly));
+            list.write("# kept\nmod.other:true\n");
+        }
+        auto mods = Mods::scan(dir.path());
+        QCOMPARE(mods.size(), 1);
+        QCOMPARE(mods.first().manifest.id, QString("flesh_to_leather"));
+        QVERIFY(!mods.first().enabled);
+
+        QVERIFY(Mods::setEnabled(dir.path(), "flesh_to_leather", true));
+        QCOMPARE(Mods::enabledIds(dir.path()), (QStringList{ "other", "flesh_to_leather" }));
+        QVERIFY(Mods::scan(dir.path()).first().enabled);
+        QVERIFY(Mods::setEnabled(dir.path(), "flesh_to_leather", false));
+        QCOMPARE(Mods::enabledIds(dir.path()), QStringList{ "other" });
+        QFile list(Mods::listFile(dir.path()));
+        QVERIFY(list.open(QIODevice::ReadOnly));
+        QVERIFY(list.readAll().startsWith("# kept\n"));
+    }
+
+    void pack_manifest()
+    {
+        const QByteArray good =
+            "format = 1\nid = \"cozy\"\nname = \"Cozy\"\nversion = \"1.0\"\ngame = \"26.3\"\n"
+            "[[mods]]\nid = \"flesh_to_leather\"\nversion = \"1.0.0\"\n"
+            "sha256 = \"2caac3930000000000000000000000000000000000000000000000000000ffff\"\non = false\n";
+        QString error;
+        auto pack = Horizon::parsePackManifest(good, &error);
+        QVERIFY2(pack, qPrintable(error));
+        QCOMPARE(pack->id, QString("cozy"));
+        QCOMPARE(pack->mods.size(), 1);
+        QVERIFY(!pack->mods.first().on);
+
+        QVERIFY(!Horizon::parsePackManifest("format = 2\nid = \"cozy\"\nversion = \"1\"\n", &error));
+        QVERIFY(!Horizon::parsePackManifest("format = 1\nid = \"cozy\"\nversion = \"1\"\nscript = \"x\"\n", &error));
+        QVERIFY(!Horizon::parsePackManifest("format = 1\nid = \"cozy\"\nversion = \"1\"\n[[mods]]\nid = \"a\"\nversion = \"1\"\n", &error));
+
+        QVERIFY(Horizon::packOverrideAllowed("options.txt", *pack));
+        QVERIFY(Horizon::packOverrideAllowed("resourcepacks/nice.zip", *pack));
+        QVERIFY(Horizon::packOverrideAllowed("horizon-mods/.horizon-mod-data/flesh_to_leather/config.toml", *pack));
+        QVERIFY(!Horizon::packOverrideAllowed("horizon-mods/.horizon-mod-data/other/config.toml", *pack));
+        QVERIFY(!Horizon::packOverrideAllowed("horizon-mods/evil.hmod", *pack));
+        QVERIFY(!Horizon::packOverrideAllowed("../options.txt", *pack));
+        QVERIFY(!Horizon::packOverrideAllowed("saves/world/level.dat", *pack));
     }
 };
 
