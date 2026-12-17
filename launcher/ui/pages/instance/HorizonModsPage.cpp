@@ -34,6 +34,8 @@ HorizonModsPage::HorizonModsPage(MinecraftInstance* instance, QWidget* parent) :
     m_list->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_list->setColumnCount(4);
     m_list->header()->setStretchLastSection(true);
+    for (int column : { ColVersion, ColId })
+        m_list->header()->setSectionResizeMode(column, QHeaderView::ResizeToContents);
     left->addWidget(m_list);
     layout->addLayout(left, 1);
 
@@ -99,8 +101,11 @@ void HorizonModsPage::refresh()
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setCheckState(ColName, mod.enabled ? Qt::Checked : Qt::Unchecked);
     }
-    for (int i = 0; i < m_list->columnCount(); ++i)
-        m_list->resizeColumnToContents(i);
+    // the pixel style leaves the check box out of the size hint: measure the names here
+    int nameWidth = m_list->fontMetrics().horizontalAdvance(m_list->headerItem()->text(ColName));
+    for (int i = 0; i < m_list->topLevelItemCount(); ++i)
+        nameWidth = std::max(nameWidth, m_list->fontMetrics().horizontalAdvance(m_list->topLevelItem(i)->text(ColName)));
+    m_list->setColumnWidth(ColName, nameWidth + 48);
     m_filling = false;
 }
 

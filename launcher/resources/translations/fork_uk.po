@@ -471,6 +471,658 @@ msgctxt "InstanceWindow"
 msgid "Stop"
 msgstr "Зупинити"
 
+msgctxt "Horizon::BuildInstallTask"
+msgid "The Horizon build %1 is not in Horizon's verified list of releases."
+msgstr "Версії Horizon %1 немає в перевіреному списку випусків Horizon."
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "The Horizon build %1 has no archive for this computer."
+msgstr "Для версії Horizon %1 немає архіву під цей комп'ютер."
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "Downloading Horizon %1"
+msgstr "Завантаження Horizon %1"
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "Could not download Horizon %1: %2"
+msgstr "Не вдалося завантажити Horizon %1: %2"
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "The Horizon archive is not the size Horizon's list gives."
+msgstr "Розмір архіву Horizon не збігається з указаним у списку Horizon."
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "Unpacking Horizon %1"
+msgstr "Розпакування Horizon %1"
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "Could not unpack the Horizon archive."
+msgstr "Не вдалося розпакувати архів Horizon."
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "Could not move the Horizon build into place."
+msgstr "Не вдалося перемістити версію Horizon на місце."
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "Could not write to %1."
+msgstr "Не вдалося записати до %1."
+
+msgctxt "Horizon::BuildInstallTask"
+msgid "The Horizon archive has no horizon-client inside."
+msgstr "В архіві Horizon немає horizon-client."
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "%1 is not in the Horizon mod index."
+msgstr "%1 немає в каталозі модів Horizon."
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "%1 has no version %2."
+msgstr "У %1 немає версії %2."
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "Modpacks are installed as their own instance."
+msgstr "Модпаки встановлюються окремою збіркою."
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "%1 was taken down: %2"
+msgstr "%1 знято з каталогу: %2"
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "Downloading %1 %2"
+msgstr "Завантаження %1 %2"
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "Could not download %1: %2"
+msgstr "Не вдалося завантажити %1: %2"
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "%1 was not installed: %2"
+msgstr "%1 не встановлено: %2"
+
+msgctxt "Horizon::Catalog::InstallTask"
+msgid "Could not write %1."
+msgstr "Не вдалося записати %1."
+
+msgctxt "Horizon::Catalog::LoadIndexTask"
+msgid "Checking Horizon's signed lists"
+msgstr "Перевірка підписаних списків Horizon"
+
+msgctxt "Horizon::Catalog::LoadIndexTask"
+msgid "Could not read the Horizon mod index."
+msgstr "Не вдалося прочитати каталог модів Horizon."
+
+msgctxt "Horizon::Catalog::LoadIndexTask"
+msgid "The stored Horizon mod index is damaged: try again."
+msgstr "Збережений каталог модів Horizon пошкоджено: спробуйте ще раз."
+
+msgctxt "Horizon::Catalog::LoadIndexTask"
+msgid "Horizon's registry list names no server."
+msgstr "У списку каталогу Horizon не вказано сервер."
+
+msgctxt "Horizon::Catalog::LoadIndexTask"
+msgid "Downloading the Horizon mod index"
+msgstr "Завантаження каталогу модів Horizon"
+
+msgctxt "Horizon::Catalog::LoadIndexTask"
+msgid "Could not download the Horizon mod index: %1"
+msgstr "Не вдалося завантажити каталог модів Horizon: %1"
+
+msgctxt "Horizon::CreationTask"
+msgid "Creating the Horizon instance..."
+msgstr "Створення збірки Horizon..."
+
+msgctxt "Horizon::DistUpdateTask"
+msgid "Checking Horizon's signed lists"
+msgstr "Перевірка підписаних списків Horizon"
+
+msgctxt "Horizon::DistUpdateTask"
+msgid "Could not reach Horizon's servers (%1): using the lists downloaded before."
+msgstr "Сервери Horizon недоступні (%1): використовуються списки, завантажені раніше."
+
+msgctxt "Horizon::DistUpdateTask"
+msgid "Horizon's %1 was refused: %2"
+msgstr "Список Horizon %1 відхилено: %2"
+
+msgctxt "Horizon::DistUpdateTask"
+msgid "Could not download Horizon's %1: using the one downloaded before."
+msgstr "Не вдалося завантажити список Horizon %1: використовується завантажений раніше."
+
+msgctxt "Horizon::GameStep"
+msgid "The Horizon build %1 is not installed."
+msgstr "Версію Horizon %1 не встановлено."
+
+msgctxt "Horizon::GameStep"
+msgid "Offline: Horizon starts in single-player only, without your session."
+msgstr "Без мережі: Horizon запускається лише в одиночній грі, без вашої сесії."
+
+msgctxt "Horizon::GameStep"
+msgid "Horizon command line:\n  %1 %2\n"
+msgstr "Команда запуску Horizon:\n  %1 %2\n"
+
+msgctxt "Horizon::GameStep"
+msgid "Could not start Horizon: %1"
+msgstr "Не вдалося запустити Horizon: %1"
+
+msgctxt "Horizon::GameStep"
+msgid "Horizon process ID: %1\n"
+msgstr "ID процесу Horizon: %1\n"
+
+msgctxt "Horizon::GameStep"
+msgid "Horizon refused Buckle's command line (exit code 2): this Horizon build may be too new for this Buckle."
+msgstr "Horizon не прийняв команду запуску від Buckle (код 2): можливо, ця версія Horizon занадто нова для цього Buckle."
+
+msgctxt "Horizon::GameStep"
+msgid "Horizon stopped with an error (exit code %1)."
+msgstr "Horizon завершився з помилкою (код %1)."
+
+msgctxt "Horizon::GameStep"
+msgid "Crash report: %1"
+msgstr "Звіт про збій: %1"
+
+msgctxt "Horizon::JavaRuntimeTask"
+msgid "Downloading Java %1 for Horizon"
+msgstr "Завантаження Java %1 для Horizon"
+
+msgctxt "Horizon::JavaRuntimeTask"
+msgid "Mojang offers no Java %1 for this computer."
+msgstr "У Mojang немає Java %1 для цього комп'ютера."
+
+msgctxt "Horizon::MinecraftFilesTask"
+msgid "Downloading Minecraft %1 for Horizon"
+msgstr "Завантаження Minecraft %1 для Horizon"
+
+msgctxt "Horizon::MinecraftFilesTask"
+msgid "Could not download the Minecraft %1 version file Horizon needs: %2"
+msgstr "Не вдалося завантажити файл версії Minecraft %1, потрібний Horizon: %2"
+
+msgctxt "Horizon::MinecraftFilesTask"
+msgid "Could not read %1."
+msgstr "Не вдалося прочитати %1."
+
+msgctxt "Horizon::MinecraftFilesTask"
+msgid "The Minecraft %1 version file does not name the jars Horizon expects."
+msgstr "У файлі версії Minecraft %1 немає тих jar-файлів, на які чекає Horizon."
+
+msgctxt "Horizon::MinecraftFilesTask"
+msgid "Could not download the Minecraft files for Horizon: %1"
+msgstr "Не вдалося завантажити файли Minecraft для Horizon: %1"
+
+msgctxt "Horizon::MinecraftFilesTask"
+msgid "Downloading Minecraft %1 assets for Horizon"
+msgstr "Завантаження ресурсів Minecraft %1 для Horizon"
+
+msgctxt "Horizon::MinecraftFilesTask"
+msgid "Could not download the Minecraft assets for Horizon: %1"
+msgstr "Не вдалося завантажити ресурси Minecraft для Horizon: %1"
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Loading the Horizon mod index..."
+msgstr "Завантаження каталогу модів Horizon..."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Could not read %1."
+msgstr "Не вдалося прочитати %1."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "This modpack is not in the Horizon mod index."
+msgstr "Цього модпака немає в каталозі модів Horizon."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Downloading %1 %2"
+msgstr "Завантаження %1 %2"
+
+msgctxt "Horizon::PackInstallTask"
+msgid "The modpack was not installed: %1"
+msgstr "Модпак не встановлено: %1"
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Could not write a temporary file."
+msgstr "Не вдалося записати тимчасовий файл."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "The modpack has no horizon-modpack.toml."
+msgstr "У модпаку немає horizon-modpack.toml."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "The modpack says it is %1, the index says %2."
+msgstr "Модпак називає себе %1, а каталог — %2."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "The modpack needs %1 %2, which is not in the Horizon mod index."
+msgstr "Модпаку потрібен %1 %2, якого немає в каталозі модів Horizon."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "The modpack needs %1, which was taken down: %2"
+msgstr "Модпаку потрібен %1, а його знято з каталогу: %2"
+
+msgctxt "Horizon::PackInstallTask"
+msgid "The modpack needs %1, a %2, which Buckle can't install yet."
+msgstr "Модпаку потрібен %1 (%2), а таке Buckle поки не встановлює."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Could not unpack the modpack's settings."
+msgstr "Не вдалося розпакувати налаштування модпака."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "The modpack carries files the format doesn't allow: %1"
+msgstr "У модпаку є файли, які формат не дозволяє: %1"
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Downloading the modpack's mods"
+msgstr "Завантаження модів модпака"
+
+msgctxt "Horizon::PackInstallTask"
+msgid "%1 was not installed: %2"
+msgstr "%1 не встановлено: %2"
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Could not write %1."
+msgstr "Не вдалося записати %1."
+
+msgctxt "Horizon::PackInstallTask"
+msgid "Creating the Horizon instance..."
+msgstr "Створення збірки Horizon..."
+
+msgctxt "Horizon::PrepareStep"
+msgid "Checking Horizon's signed lists..."
+msgstr "Перевірка підписаних списків Horizon..."
+
+msgctxt "Horizon::PrepareStep"
+msgid "No Horizon build is available: connect to the Internet once to download one."
+msgstr "Немає жодної версії Horizon: підключіться до інтернету, щоб завантажити її."
+
+msgctxt "Horizon::PrepareStep"
+msgid "Horizon build: %1"
+msgstr "Версія Horizon: %1"
+
+msgctxt "Horizon::PrepareTask"
+msgid "The Horizon build %1 is not installed."
+msgstr "Версію Horizon %1 не встановлено."
+
+msgctxt "Horizon::PrepareTask"
+msgid "Checking Horizon's resources"
+msgstr "Перевірка ресурсів Horizon"
+
+msgctxt "Horizon::PrepareTask"
+msgid "Could not start horizon-prepare."
+msgstr "Не вдалося запустити horizon-prepare."
+
+msgctxt "Horizon::PrepareTask"
+msgid "Preparing Horizon from your Minecraft %1 (the first time takes a minute or two)"
+msgstr "Підготовка Horizon з вашого Minecraft %1 (першого разу — хвилину-дві)"
+
+msgctxt "Horizon::PrepareTask"
+msgid "Preparing Horizon failed: %1"
+msgstr "Не вдалося підготувати Horizon: %1"
+
+msgctxt "Horizon::PrepareTask"
+msgid "exit code %1"
+msgstr "код виходу %1"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Horizon mods"
+msgstr "Моди Horizon"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Could not load Horizon's mod index:\n%1"
+msgstr "Не вдалося завантажити каталог модів Horizon:\n%1"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Horizon mods for %1"
+msgstr "Моди Horizon для %1"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Mods"
+msgstr "Моди"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Shader packs"
+msgstr "Шейдери"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Resource packs"
+msgstr "Ресурспаки"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Search"
+msgstr "Пошук"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Show what Buckle can't install"
+msgstr "Показати й те, що Buckle не встановить"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Install"
+msgstr "Встановити"
+
+msgctxt "HorizonCatalogDialog"
+msgid "Version:"
+msgstr "Версія:"
+
+msgctxt "HorizonCatalogDialog"
+msgid "The Horizon mod index could not be loaded."
+msgstr "Не вдалося завантажити каталог модів Horizon."
+
+msgctxt "HorizonCatalogDialog"
+msgid "Shown: %1. Every file is checked against Horizon's signed index before it is installed."
+msgstr "Показано: %1. Кожен файл перед встановленням звіряється з підписаним каталогом Horizon."
+
+msgctxt "HorizonCatalogDialog"
+msgid "Taken down: %1"
+msgstr "Знято з каталогу: %1"
+
+msgctxt "HorizonCatalogDialog"
+msgid "By %1"
+msgstr "Автор: %1"
+
+msgctxt "HorizonCatalogDialog"
+msgid "not signed by its author"
+msgstr "без підпису автора"
+
+msgctxt "HorizonCatalogDialog"
+msgid "signed by its author"
+msgstr "підписано автором"
+
+msgctxt "HorizonCatalogDialog"
+msgid "%1 downloads"
+msgstr "завантажень: %1"
+
+msgctxt "HorizonCatalogDialog"
+msgid "source"
+msgstr "вихідний код"
+
+msgctxt "HorizonCatalogDialog"
+msgid "This game did not load it last time: %1. A newer version may work; if not, it was made for an older Horizon."
+msgstr "Минулого разу гра його не завантажила: %1. Новіша версія може запрацювати; якщо ні — мод зроблено під старий Horizon."
+
+msgctxt "HorizonCatalogDialog"
+msgid "Installed %1. It runs the next time the game starts."
+msgstr "%1 встановлено. Запрацює під час наступного запуску гри."
+
+msgctxt "HorizonCatalogDialog"
+msgid "Not installed"
+msgstr "Не встановлено"
+
+msgctxt "HorizonInstance"
+msgid "&Launch"
+msgstr "&Запустити"
+
+msgctxt "HorizonInstance"
+msgid "Launch &Offline (single-player)"
+msgstr "Запустити &без мережі (одиночна гра)"
+
+msgctxt "HorizonInstance"
+msgid "Ctrl+Shift+O"
+msgstr "Ctrl+Shift+O"
+
+msgctxt "HorizonInstance"
+msgid "Horizon (Minecraft rewritten in Rust)"
+msgstr "Horizon (Minecraft, переписаний на Rust)"
+
+msgctxt "HorizonInstance"
+msgid "Horizon %1"
+msgstr "Horizon %1"
+
+msgctxt "HorizonInstance"
+msgid "played for %1"
+msgstr "зіграно %1"
+
+msgctxt "HorizonInstance"
+msgid "Horizon is only for players who own Minecraft: Java Edition. Add your Microsoft account in Accounts, then start the instance again."
+msgstr "Horizon — лише для власників Minecraft: Java Edition. Додайте свій обліковий запис Microsoft в «Облікових записах» і запустіть збірку знову."
+
+msgctxt "HorizonInstance"
+msgid "Horizon starts only with a Microsoft account that owns Minecraft: Java Edition, not with an %1 account. Choose your Microsoft account for this instance."
+msgstr "Horizon запускається лише з обліковим записом Microsoft, на якому куплено Minecraft: Java Edition, а не з обліковим записом типу «%1». Виберіть для цієї збірки свій обліковий запис Microsoft."
+
+msgctxt "HorizonInstance"
+msgid "offline"
+msgstr "автономний"
+
+msgctxt "HorizonInstance"
+msgid "Microsoft says this account does not own Minecraft: Java Edition, which Horizon needs: it is made from your own copy of the game."
+msgstr "За даними Microsoft, на цьому обліковому записі немає Minecraft: Java Edition, а він потрібен Horizon: Horizon збирається з вашої копії гри."
+
+msgctxt "HorizonModsPage"
+msgid "Mod"
+msgstr "Мод"
+
+msgctxt "HorizonModsPage"
+msgid "Version"
+msgstr "Версія"
+
+msgctxt "HorizonModsPage"
+msgid "ID"
+msgstr "ID"
+
+msgctxt "HorizonModsPage"
+msgid "Note"
+msgstr "Примітка"
+
+msgctxt "HorizonModsPage"
+msgid "Horizon's own mods (.hmod). A ticked mod runs the next time the game starts. Fabric, Forge and NeoForge jars don't run in Horizon."
+msgstr "Власні моди Horizon (.hmod). Позначений мод запрацює під час наступного запуску гри. Моди Fabric, Forge і NeoForge у Horizon не працюють."
+
+msgctxt "HorizonModsPage"
+msgid "Browse Horizon mods..."
+msgstr "Каталог модів Horizon..."
+
+msgctxt "HorizonModsPage"
+msgid "Remove"
+msgstr "Видалити"
+
+msgctxt "HorizonModsPage"
+msgid "Open folder"
+msgstr "Відкрити папку"
+
+msgctxt "HorizonModsPage"
+msgid "Refresh"
+msgstr "Оновити"
+
+msgctxt "HorizonModsPage"
+msgid "Can't be read: %1"
+msgstr "Не читається: %1"
+
+msgctxt "HorizonModsPage"
+msgid "Native mod: needs building, which Buckle can't do yet"
+msgstr "Нативний мод: його треба збирати, Buckle поки так не вміє"
+
+msgctxt "HorizonModsPage"
+msgid "The game did not load it last time: %1"
+msgstr "Минулого разу гра його не завантажила: %1"
+
+msgctxt "HorizonModsPage"
+msgid "Usually the mod was made for an older Horizon: look for a newer version, or ask its author."
+msgstr "Зазвичай це означає, що мод зроблено під старий Horizon: пошукайте нову версію або напишіть авторові."
+
+msgctxt "HorizonModsPage"
+msgid "Remove mods"
+msgstr "Видалення модів"
+
+msgctxt "HorizonModsPage"
+msgid "Move these mods to the recycle bin?\n\n%1"
+msgstr "Перемістити ці моди до кошика?\n\n%1"
+
+msgctxt "HorizonModsPage"
+msgid "Mods"
+msgstr "Моди"
+
+msgctxt "HorizonPage"
+msgid "<b>Horizon</b> is Minecraft: Java Edition %1 rewritten from scratch in Rust by the Horizon project (<a href=\"https://github.com/horizon-rust/horizon\">github.com/horizon-rust/horizon</a>), not by Mojang. It uses its own mods: Fabric, Forge and NeoForge mods don't run in it."
+msgstr "<b>Horizon</b> — це Minecraft: Java Edition %1, наново написаний на Rust проєктом Horizon (<a href=\"https://github.com/horizon-rust/horizon\">github.com/horizon-rust/horizon</a>), а не Mojang. У нього свої моди: моди Fabric, Forge і NeoForge у ньому не працюють."
+
+msgctxt "HorizonPage"
+msgid "A new Horizon instance"
+msgstr "Нова збірка Horizon"
+
+msgctxt "HorizonPage"
+msgid "Refresh"
+msgstr "Оновити"
+
+msgctxt "HorizonPage"
+msgid "A modpack from Horizon's registry"
+msgstr "Модпак з каталогу Horizon"
+
+msgctxt "HorizonPage"
+msgid "Load list"
+msgstr "Завантажити список"
+
+msgctxt "HorizonPage"
+msgid "A modpack file (.hpack)"
+msgstr "Файл модпака (.hpack)"
+
+msgctxt "HorizonPage"
+msgid "Choose..."
+msgstr "Вибрати..."
+
+msgctxt "HorizonPage"
+msgid "Horizon is made from your own copy of the game: it starts only with a Microsoft account that owns Minecraft: Java Edition. The first start downloads Horizon and the game files and prepares them (a few minutes)."
+msgstr "Horizon збирається з вашої копії гри: він запускається лише з обліковим записом Microsoft, на якому куплено Minecraft: Java Edition. Під час першого запуску завантажуються Horizon і файли гри та готуються до роботи (кілька хвилин)."
+
+msgctxt "HorizonPage"
+msgid "The newest build, updated automatically (recommended)"
+msgstr "Найновіша версія, оновлюється сама (рекомендовано)"
+
+msgctxt "HorizonPage"
+msgid "Stay on %1"
+msgstr "Залишитися на %1"
+
+msgctxt "HorizonPage"
+msgid "(downloaded)"
+msgstr "(завантажена)"
+
+msgctxt "HorizonPage"
+msgid "Horizon's registry has no modpacks yet."
+msgstr "У каталозі Horizon поки немає модпаків."
+
+msgctxt "HorizonPage"
+msgid "Choose a Horizon modpack"
+msgstr "Вибір модпака Horizon"
+
+msgctxt "HorizonPage"
+msgid "Horizon modpacks (*.hpack)"
+msgstr "Модпаки Horizon (*.hpack)"
+
+msgctxt "HorizonPage"
+msgid "Horizon"
+msgstr "Horizon"
+
+msgctxt "LaunchController"
+msgid "Horizon starts only with a Microsoft account that owns Minecraft: Java Edition: it is made from your own copy of the game.\n\nAdd or choose such an account (for this instance, or as the default) and start it again."
+msgstr "Horizon запускається лише з обліковим записом Microsoft, на якому куплено Minecraft: Java Edition: він збирається з вашої копії гри.\n\nДодайте або виберіть такий обліковий запис (для цієї збірки або за замовчуванням) і запустіть знову."
+
+msgctxt "LaunchController"
+msgid "Horizon needs your Minecraft account"
+msgstr "Horizon потрібен ваш обліковий запис Minecraft"
+
+msgctxt "LaunchController"
+msgid "Horizon needs a Microsoft account that owns Minecraft: Java Edition."
+msgstr "Horizon потрібен обліковий запис Microsoft, на якому куплено Minecraft: Java Edition."
+
+msgctxt "QObject"
+msgid "taken down by the registry"
+msgstr "знято каталогом"
+
+msgctxt "QObject"
+msgid "The Horizon mod index is not valid JSON."
+msgstr "Каталог модів Horizon — некоректний JSON."
+
+msgctxt "QObject"
+msgid "The Horizon mod index is newer than this Buckle understands: update Buckle."
+msgstr "Каталог модів Horizon новіший, ніж розуміє цей Buckle: оновіть Buckle."
+
+msgctxt "QObject"
+msgid "The Horizon mod index has no schema."
+msgstr "У каталозі модів Horizon не вказано схему."
+
+msgctxt "QObject"
+msgid "Native mods are built from Rust source on your computer: Buckle can't do that yet."
+msgstr "Нативні моди збираються з вихідного коду на Rust просто на комп'ютері: Buckle поки так не вміє."
+
+msgctxt "QObject"
+msgid "Data packs go into a world: copy it into the world's datapacks folder."
+msgstr "Датапаки ставляться у світ: скопіюйте його до папки datapacks потрібного світу."
+
+msgctxt "QObject"
+msgid "Buckle doesn't know this kind of project (%1)."
+msgstr "Buckle не знає такого типу проєкту (%1)."
+
+msgctxt "QObject"
+msgid "Made for Minecraft %1, Horizon plays %2."
+msgstr "Зроблено для Minecraft %1, а Horizon — це %2."
+
+msgctxt "QObject"
+msgid "This mod asks for more than adding content (%1): Horizon's own launcher shows what it may do."
+msgstr "Цей мод просить більше, ніж додати контент (%1): що йому можна, показує лаунчер самого Horizon."
+
+msgctxt "QObject"
+msgid "The file is not the size the index gives."
+msgstr "Розмір файлу не збігається з указаним у каталозі."
+
+msgctxt "QObject"
+msgid "The file is not the one the index pins (SHA-256 differs)."
+msgstr "Це не той файл, що вказаний у каталозі (SHA-256 не збігається)."
+
+msgctxt "QObject"
+msgid "Taken down: %1"
+msgstr "Знято з каталогу: %1"
+
+msgctxt "QObject"
+msgid "The author's signature does not verify: %1"
+msgstr "Підпис автора не пройшов перевірку: %1"
+
+msgctxt "QObject"
+msgid "Could not write a temporary file."
+msgstr "Не вдалося записати тимчасовий файл."
+
+msgctxt "QObject"
+msgid "The mod's horizon-mod.toml can't be read: %1"
+msgstr "Не читається horizon-mod.toml мода: %1"
+
+msgctxt "QObject"
+msgid "The mod says it is %1 %2, the index says %3 %4."
+msgstr "Мод називає себе %1 %2, а каталог — %3 %4."
+
+msgctxt "QObject"
+msgid "The file is a native mod."
+msgstr "Це нативний мод."
+
+msgctxt "QObject"
+msgid "The Horizon build %1 has no readable research-lock.json."
+msgstr "У версії Horizon %1 немає придатного до читання research-lock.json."
+
+msgctxt "QObject"
+msgid "horizon-modpack.toml has an unknown key: %1"
+msgstr "У horizon-modpack.toml невідомий ключ: %1"
+
+msgctxt "QObject"
+msgid "This modpack is format %1; Buckle reads format 1."
+msgstr "Модпак у форматі %1, а Buckle читає формат 1."
+
+msgctxt "QObject"
+msgid "horizon-modpack.toml needs an id and a version."
+msgstr "У horizon-modpack.toml потрібні id і version."
+
+msgctxt "QObject"
+msgid "horizon-modpack.toml has a [[mods]] entry that is not a table."
+msgstr "У horizon-modpack.toml є запис [[mods]], що не є таблицею."
+
+msgctxt "QObject"
+msgid "horizon-modpack.toml has an unknown key in [[mods]]: %1"
+msgstr "У horizon-modpack.toml невідомий ключ у [[mods]]: %1"
+
+msgctxt "QObject"
+msgid "A mod of this modpack needs an id, a version and a SHA-256."
+msgstr "У мода в модпаку мають бути id, version і SHA-256."
+
+msgctxt "QObject"
+msgid "The Horizon %1 list has not been downloaded yet."
+msgstr "Список Horizon %1 ще не завантажено."
+
+msgctxt "QObject"
+msgid "Horizon has no build for this computer."
+msgstr "У Horizon немає версії для цього комп'ютера."
+
 msgctxt "CustomPage"
 msgid "Custom"
 msgstr "Своя збірка"

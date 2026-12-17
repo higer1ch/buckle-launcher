@@ -137,7 +137,7 @@ void HorizonCatalogDialog::filter()
         item->setData(Qt::UserRole, p->id);
         item->setToolTip(p->summary);
     }
-    m_status->setText(tr("%n project(s). Every file is checked against Horizon's signed index before it is installed.", "", shown.size()));
+    m_status->setText(tr("Shown: %1. Every file is checked against Horizon's signed index before it is installed.").arg(shown.size()));
     if (m_list->count() > 0)
         m_list->setCurrentRow(0);
     else
