@@ -561,6 +561,14 @@ set(FTB_SOURCES
     modplatform/import_official/ProfileHelpers.h
     modplatform/import_official/ProfileHelpers.cpp
 
+    # Horizon (Minecraft 26.3 rewritten in Rust)
+    horizon/Ed25519.h
+    horizon/Ed25519.cpp
+    horizon/Minisign.h
+    horizon/Minisign.cpp
+    horizon/HorizonDist.h
+    horizon/HorizonDist.cpp
+
     modplatform/ftb/FTBPackInstallTask.h
     modplatform/ftb/FTBPackInstallTask.cpp
     modplatform/ftb/FTBPackManifest.h
