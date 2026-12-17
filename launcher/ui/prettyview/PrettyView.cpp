@@ -900,7 +900,7 @@ void PrettyView::setInstance(BaseInstance* instance)
 
     const QString game = instance->gameRoot();
     const auto screenshots = pictures(FS::PathCombine(game, "screenshots"));
-    m_mods->setCount(QDir(instance->modsRoot()).entryList({ "*.jar", "*.zip", "*.litemod" }, QDir::Files).size());
+    m_mods->setCount(QDir(instance->modsRoot()).entryList({ "*.jar", "*.zip", "*.litemod", "*.hmod" }, QDir::Files).size());
     m_worlds->setCount(countWorlds(FS::PathCombine(game, "saves")));
     m_screenshots->setCount(screenshots.size());
     m_hero->setTabsVisible(true);

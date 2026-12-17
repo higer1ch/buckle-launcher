@@ -19,7 +19,7 @@ class HorizonModsPage : public QWidget, public BasePage {
 
     QString displayName() const override { return tr("Mods"); }
     QIcon icon() const override { return QIcon::fromTheme("loadermods"); }
-    QString id() const override { return "horizon-mods"; }
+    QString id() const override { return "mods"; }
     QString helpPage() const override { return "Loader-mods"; }
     bool shouldDisplay() const override { return true; }
     void openedImpl() override { refresh(); }

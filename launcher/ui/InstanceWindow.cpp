@@ -137,7 +137,9 @@ InstanceWindow::InstanceWindow(BaseInstance* instance, QWidget* parent) : QMainW
 
     // add ourself as the modpack page's instance window
     {
-        static_cast<ManagedPackPage*>(m_container->getPage("managed_pack"))->setInstanceWindow(this);
+        // Horizon instances have no such page
+        if (auto* page = dynamic_cast<ManagedPackPage*>(m_container->getPage("managed_pack")))
+            page->setInstanceWindow(this);
     }
 
     show();
