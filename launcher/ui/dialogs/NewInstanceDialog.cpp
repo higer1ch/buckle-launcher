@@ -40,6 +40,7 @@
 #include "ui/pages/modplatform/import_ftb/ImportFTBPage.h"
 #include "ui/pages/modplatform/import_official/ImportOfficialPage.h"
 #include "ui/pages/modplatform/import_tlauncher/ImportTLauncherPage.h"
+#include "ui/pages/modplatform/horizon/HorizonPage.h"
 #include "ui_NewInstanceDialog.h"
 
 #include <BaseVersion.h>
@@ -202,6 +203,7 @@ QList<BasePage*> NewInstanceDialog::getPages()
     pages.append(importPage);
     pages.append(new OfficialImport::ImportOfficialPage(this));
     pages.append(new TLauncherImport::ImportTLauncherPage(this));
+    pages.append(new HorizonPage(this));
     pages.append(new AtlPage(this));
     if (APPLICATION->capabilities() & Application::SupportsFlame)
         pages.append(new FlamePage(this));

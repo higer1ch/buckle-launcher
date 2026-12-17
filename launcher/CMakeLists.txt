@@ -568,6 +568,22 @@ set(FTB_SOURCES
     horizon/Minisign.cpp
     horizon/HorizonDist.h
     horizon/HorizonDist.cpp
+    horizon/HorizonStore.h
+    horizon/HorizonStore.cpp
+    horizon/HorizonDistUpdateTask.h
+    horizon/HorizonDistUpdateTask.cpp
+    horizon/HorizonInstallTasks.h
+    horizon/HorizonInstallTasks.cpp
+    horizon/HorizonMods.h
+    horizon/HorizonMods.cpp
+    horizon/HorizonCatalog.h
+    horizon/HorizonCatalog.cpp
+    horizon/HorizonInstance.h
+    horizon/HorizonInstance.cpp
+    horizon/HorizonLaunchSteps.h
+    horizon/HorizonLaunchSteps.cpp
+    horizon/HorizonInstanceTasks.h
+    horizon/HorizonInstanceTasks.cpp
 
     modplatform/ftb/FTBPackInstallTask.h
     modplatform/ftb/FTBPackInstallTask.cpp
@@ -1058,6 +1074,13 @@ SET(LAUNCHER_SOURCES
 
     ui/pages/modplatform/import_official/ImportOfficialPage.cpp
     ui/pages/modplatform/import_official/ImportOfficialPage.h
+
+    ui/pages/modplatform/horizon/HorizonPage.cpp
+    ui/pages/modplatform/horizon/HorizonPage.h
+    ui/pages/instance/HorizonModsPage.cpp
+    ui/pages/instance/HorizonModsPage.h
+    ui/dialogs/HorizonCatalogDialog.cpp
+    ui/dialogs/HorizonCatalogDialog.h
 
     ui/pages/modplatform/flame/FlameModel.cpp
     ui/pages/modplatform/flame/FlameModel.h

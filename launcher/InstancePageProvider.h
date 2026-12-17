@@ -1,6 +1,7 @@
 #pragma once
 #include <FileSystem.h>
 #include <ui/pages/instance/DataPackPage.h>
+#include <ui/pages/instance/HorizonModsPage.h>
 #include "minecraft/MinecraftInstance.h"
 #include "ui/pages/BasePage.h"
 #include "ui/pages/BasePageProvider.h"
@@ -29,6 +30,18 @@ class InstancePageProvider : protected QObject, public BasePageProvider {
         QList<BasePage*> values;
         values.append(new LogPage(inst));
         MinecraftInstance* onesix = dynamic_cast<MinecraftInstance*>(inst);
+        if (inst->typeName() == "Horizon") {
+            // Horizon has no Java, loaders or jar mods: its own mods, packs, worlds and logs only
+            values.append(new HorizonModsPage(onesix));
+            values.append(new ResourcePackPage(onesix, onesix->resourcePackList()));
+            values.append(new ShaderPackPage(onesix, onesix->shaderPackList()));
+            values.append(new NotesPage(onesix));
+            values.append(new WorldListPage(onesix, onesix->worldList()));
+            values.append(new ServersPage(onesix));
+            values.append(new ScreenshotsPage(FS::PathCombine(onesix->gameRoot(), "screenshots")));
+            values.append(new OtherLogsPage("logs", tr("Other Logs"), "Other-Logs", inst));
+            return values;
+        }
         values.append(new VersionPage(onesix));
         values.append(ManagedPackPage::createPage(onesix));
         auto modsPage = new ModFolderPage(onesix, onesix->loaderModList());

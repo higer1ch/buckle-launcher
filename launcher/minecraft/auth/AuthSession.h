@@ -27,6 +27,10 @@ struct AuthSession {
     LaunchMode launchMode;
     // settings & account type allow for Ely.by patch?
     bool wantsElyPatch = false;
+    // the account's real type ("msa", "ely", "offline"; user_type says "msa" for Ely.by too) and whether
+    // Microsoft confirmed it owns Minecraft: Java Edition. Horizon instances only start for such an owner.
+    QString accountKind;
+    bool ownsMinecraft = false;
 };
 
 using AuthSessionPtr = std::shared_ptr<AuthSession>;

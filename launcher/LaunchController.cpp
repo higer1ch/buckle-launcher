@@ -62,6 +62,7 @@
 #include "tasks/Task.h"
 #include "ui/dialogs/ChooseOfflineNameDialog.h"
 #include "ui/dialogs/ElyLoginDialog.h"
+#include "horizon/HorizonInstance.h"
 
 LaunchController::LaunchController() = default;
 
@@ -286,6 +287,19 @@ QString LaunchController::askOfflineName(const QString& playerName, bool* ok)
 void LaunchController::login()
 {
     decideAccount();
+
+    // Horizon is made from the player's own copy of the game: only a Microsoft account that owns it may start it
+    if (m_instance->typeName() == HorizonInstance::TypeName) {
+        const bool owner = m_accountToUse && m_accountToUse->accountType() == AccountType::MSA && m_accountToUse->ownsMinecraft();
+        if (!owner || m_wantedLaunchMode == LaunchMode::Demo) {
+            const auto text = tr("Horizon starts only with a Microsoft account that owns Minecraft: Java Edition: it is made from "
+                                 "your own copy of the game.\n\nAdd or choose such an account (for this instance, or as the default) "
+                                 "and start it again.");
+            QMessageBox::information(m_parentWidget, tr("Horizon needs your Minecraft account"), text);
+            emitFailed(tr("Horizon needs a Microsoft account that owns Minecraft: Java Edition."));
+            return;
+        }
+    }
 
     LaunchDecision decision = decideLaunchMode();
     while (decision == LaunchDecision::Undecided) {
