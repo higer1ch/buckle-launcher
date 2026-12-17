@@ -40,6 +40,7 @@ class PrepareStep : public LaunchStep {
     PrepareStep(LaunchTask* parent, HorizonInstance* instance, LaunchStatePtr state, bool online);
     bool canAbort() const override { return true; }
     bool abort() override;
+    void proceed() override;
 
    protected:
     void executeTask() override;

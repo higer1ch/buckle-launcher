@@ -43,8 +43,14 @@ bool PrepareStep::abort()
 void PrepareStep::executeTask()
 {
     m_stage = 0;
+    // the launch controller opens a modal progress dialog here and calls proceed() from it
     emit progressReportingRequest();
-    runNext();
+}
+
+void PrepareStep::proceed()
+{
+    if (m_stage == 0)
+        runNext();
 }
 
 void PrepareStep::chooseBuild()
