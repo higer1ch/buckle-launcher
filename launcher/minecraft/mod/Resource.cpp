@@ -65,6 +65,10 @@ void Resource::parseFile()
         } else if (fileName.endsWith(".nilmod")) {
             m_type = ResourceType::ZIPFILE;
             fileName.chop(7);
+        } else if (fileName.endsWith(".hshader")) {
+            // Horizon's shader packs: a zip with horizon-shaders.toml at its root
+            m_type = ResourceType::ZIPFILE;
+            fileName.chop(8);
         } else if (fileName.endsWith(".litemod")) {
             m_type = ResourceType::LITEMOD;
             fileName.chop(8);

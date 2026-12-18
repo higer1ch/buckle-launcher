@@ -64,7 +64,7 @@ bool processZIP(ShaderPack& pack, ProcessingLevel level)
     if (!zip.collectFiles(false))
         return false;  // can't open zip file
 
-    if (!zip.exists("/shaders")) {
+    if (!zip.exists("/shaders") && !zip.exists("/horizon-shaders.toml")) {
         // assets dir does not exists at zip root, but shader packs
         // will sometimes be a zip file containing a folder with the
         // actual contents in it. This happens
