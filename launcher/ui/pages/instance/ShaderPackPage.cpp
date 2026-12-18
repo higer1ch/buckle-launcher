@@ -43,6 +43,7 @@
 #include "minecraft/mod/ShaderPackFolderModel.h"
 
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/dialogs/HorizonCatalogDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/ResourceDownloadDialog.h"
 #include "ui/dialogs/ResourceUpdateDialog.h"
@@ -74,10 +75,24 @@ ShaderPackPage::ShaderPackPage(MinecraftInstance* instance, ShaderPackFolderMode
     ui->actionChangeVersion->setToolTip(tr("Change a shader pack's version."));
     connect(ui->actionChangeVersion, &QAction::triggered, this, &ShaderPackPage::changeShaderPackVersion);
     ui->actionsToolbar->insertActionAfter(ui->actionUpdateItem, ui->actionChangeVersion);
+
+    if (instance->typeName() == "Horizon") {
+        // the packs of Horizon's catalog carry no update metadata
+        ui->actionsToolbar->removeAction(ui->actionUpdateItem);
+        ui->actionsToolbar->removeAction(ui->actionChangeVersion);
+        ui->actionDownloadItem->setToolTip(tr("Download packs from Horizon's catalog"));
+    }
 }
 
 void ShaderPackPage::downloadShaderPack()
 {
+    if (m_instance->typeName() == "Horizon") {
+        // Horizon has its own catalog: Modrinth and CurseForge don't know it
+        HorizonCatalogDialog dialog(static_cast<MinecraftInstance*>(m_instance), this, "shader");
+        dialog.exec();
+        m_model->update();
+        return;
+    }
     if (m_instance->typeName() != "Minecraft") {
         return;  // this is a null instance or a legacy instance
     }

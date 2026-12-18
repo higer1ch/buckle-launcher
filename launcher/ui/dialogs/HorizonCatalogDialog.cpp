@@ -35,7 +35,8 @@ std::optional<Catalog::Index> HorizonCatalogDialog::loadIndex(QWidget* parent)
     return task->index();
 }
 
-HorizonCatalogDialog::HorizonCatalogDialog(MinecraftInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance)
+HorizonCatalogDialog::HorizonCatalogDialog(MinecraftInstance* instance, QWidget* parent, const QString& kind)
+    : QDialog(parent), m_instance(instance)
 {
     setWindowTitle(tr("Horizon mods for %1").arg(instance->name()));
     resize(900, 600);
@@ -46,6 +47,7 @@ HorizonCatalogDialog::HorizonCatalogDialog(MinecraftInstance* instance, QWidget*
     m_kind->addItem(tr("Mods"), "mod");
     m_kind->addItem(tr("Shader packs"), "shader");
     m_kind->addItem(tr("Resource packs"), "resourcepack");
+    m_kind->setCurrentIndex(std::max(0, m_kind->findData(kind)));
     m_search = new QLineEdit(this);
     m_search->setPlaceholderText(tr("Search"));
     m_all = new QCheckBox(tr("Show what Buckle can't install"), this);

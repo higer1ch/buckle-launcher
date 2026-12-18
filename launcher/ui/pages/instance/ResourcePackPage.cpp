@@ -38,6 +38,7 @@
 #include "ResourcePackPage.h"
 
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/dialogs/HorizonCatalogDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/ResourceDownloadDialog.h"
 #include "ui/dialogs/ResourceUpdateDialog.h"
@@ -69,6 +70,13 @@ ResourcePackPage::ResourcePackPage(MinecraftInstance* instance, ResourcePackFold
     ui->actionChangeVersion->setToolTip(tr("Change a mod's version."));
     connect(ui->actionChangeVersion, &QAction::triggered, this, &ResourcePackPage::changeResourcePackVersion);
     ui->actionsToolbar->insertActionAfter(ui->actionUpdateItem, ui->actionChangeVersion);
+
+    if (instance->typeName() == "Horizon") {
+        // the packs of Horizon's catalog carry no update metadata
+        ui->actionsToolbar->removeAction(ui->actionUpdateItem);
+        ui->actionsToolbar->removeAction(ui->actionChangeVersion);
+        ui->actionDownloadItem->setToolTip(tr("Download packs from Horizon's catalog"));
+    }
 }
 
 void ResourcePackPage::updateFrame(const QModelIndex& current, [[maybe_unused]] const QModelIndex& previous)
@@ -81,6 +89,13 @@ void ResourcePackPage::updateFrame(const QModelIndex& current, [[maybe_unused]] 
 
 void ResourcePackPage::downloadResourcePacks()
 {
+    if (m_instance->typeName() == "Horizon") {
+        // Horizon has its own catalog: Modrinth and CurseForge don't know it
+        HorizonCatalogDialog dialog(static_cast<MinecraftInstance*>(m_instance), this, "resourcepack");
+        dialog.exec();
+        m_model->update();
+        return;
+    }
     if (m_instance->typeName() != "Minecraft") {
         return;  // this is a null instance or a legacy instance
     }

@@ -1123,6 +1123,14 @@ msgctxt "QObject"
 msgid "Horizon has no build for this computer."
 msgstr "У Horizon нет версии для этого компьютера."
 
+msgctxt "ResourcePackPage"
+msgid "Download packs from Horizon's catalog"
+msgstr "Скачать наборы из каталога Horizon"
+
+msgctxt "ShaderPackPage"
+msgid "Download packs from Horizon's catalog"
+msgstr "Скачать наборы из каталога Horizon"
+
 msgctxt "CustomPage"
 msgid "Custom"
 msgstr "Своя сборка"

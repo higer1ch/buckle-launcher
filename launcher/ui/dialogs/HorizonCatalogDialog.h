@@ -19,7 +19,8 @@ class QTextBrowser;
 class HorizonCatalogDialog : public QDialog {
     Q_OBJECT
    public:
-    explicit HorizonCatalogDialog(MinecraftInstance* instance, QWidget* parent = nullptr);
+    /// `kind`: the section to open with: "mod", "shader" or "resourcepack"
+    explicit HorizonCatalogDialog(MinecraftInstance* instance, QWidget* parent = nullptr, const QString& kind = "mod");
 
     /// for the new instance page: the loaded index, or nothing if loading failed
     static std::optional<Horizon::Catalog::Index> loadIndex(QWidget* parent);
