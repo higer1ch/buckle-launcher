@@ -49,6 +49,10 @@ Ely.by, Microsoft and offline accounts work right away. The Microsoft login uses
 
 Windows x64: download the portable zip from [Releases](https://github.com/higer1ch/buckle-launcher/releases), unpack it and run `buckle.exe`. All data is stored in the same folder.
 
+Linux x86_64: download `Buckle-Linux-x86_64.AppImage` from [Releases](https://github.com/higer1ch/buckle-launcher/releases), allow it to run (`chmod +x`) and open it. The data is stored in `~/.local/share/Buckle`. There is also a portable `tar.gz`: unpack it and run `Buckle`, the data stays in the same folder.
+
+There are no builds for macOS.
+
 ## Building
 
 See the [build instructions](https://prismlauncher.org/wiki/development/build-instructions) of Prism Launcher.
