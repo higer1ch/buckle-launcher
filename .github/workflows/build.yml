@@ -66,6 +66,7 @@ jobs:
         run: cmake --preset linux
 
       - name: Run build
+        id: build
         run: cmake --build --preset linux --config "$BUILD_TYPE" -- -k 0  # show all the errors at once
 
       - name: Run tests
@@ -74,6 +75,8 @@ jobs:
         run: ctest --preset linux --build-config "$BUILD_TYPE"
 
       - name: Package
+        # a failed test must not hide the problems of the packages, the run is red anyway
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: ./.github/actions/package/linux
         with:
           version: ${{ steps.version.outputs.version }}

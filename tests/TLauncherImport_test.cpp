@@ -96,8 +96,13 @@ class TLauncherImportTest : public QObject {
 
     void readsGameDirFromProperties()
     {
+#ifdef Q_OS_WIN
         QCOMPARE(parseGameDir("a=b\r\nminecraft.gamedir=C\\:\\\\Games\\\\My mc\r\nc=d\r\n"), QString("C:/Games/My mc"));
         QCOMPARE(parseGameDir("minecraft.gamedir=C\\:\\\\\\u0418\\u0433\\u0440\\u044B\n"), QString::fromUtf8("C:/\xD0\x98\xD0\xB3\xD1\x80\xD1\x8B"));
+#else
+        QCOMPARE(parseGameDir("a=b\nminecraft.gamedir=/home/me/My\\ mc\nc=d\n"), QString("/home/me/My mc"));
+        QCOMPARE(parseGameDir("minecraft.gamedir=/\\u0418\\u0433\\u0440\\u044B\n"), QString::fromUtf8("/\xD0\x98\xD0\xB3\xD1\x80\xD1\x8B"));
+#endif
         QVERIFY(parseGameDir("other=1\n").isEmpty());
     }
 };
