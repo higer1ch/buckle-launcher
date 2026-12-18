@@ -54,6 +54,8 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          # without the tag the launcher shows "1.4.1-branch". Only in this checkout, the tag is not pushed
+          if [[ "$BUILD_TYPE" == "Release" ]]; then git tag -f "$version"; fi
 
       - name: Setup dependencies
         uses: ./.github/actions/setup-dependencies
