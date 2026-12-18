@@ -1,5 +1,5 @@
 name: Package for Linux
-description: Create Linux packages for PineconeMC
+description: Create the Linux packages of Buckle
 
 inputs:
   version:
@@ -8,20 +8,7 @@ inputs:
   build-type:
     description: Type for the build
     required: true
-    default: Debug
-  artifact-name:
-    description: Name of the uploaded artifact
-    required: true
-    default: Linux
-  qt-version:
-    description: Version of Qt to use
-    required: true
-  gpg-private-key:
-    description: Private key for AppImage signing
-    required: false
-  gpg-private-key-id:
-    description: ID for the gpg-private-key, to select the signing key
-    required: false
+    default: Release
 
 runs:
   using: composite
@@ -39,115 +26,107 @@ runs:
         rm -rf "$QT_PLUGIN_PATH"/qmllint
         rm -rf "$QT_PLUGIN_PATH"/platformthemes/libqgtk3.so
 
-    - name: Setup build variables
-      shell: bash
-      run: |
-        # Fixup architecture naming for AppImages
-        dpkg_arch="$(dpkg-architecture -q DEB_HOST_ARCH_CPU)"
-        case "$dpkg_arch" in
-          "amd64")
-            APPIMAGE_ARCH="x86_64"
-            ;;
-          "arm64")
-            APPIMAGE_ARCH="aarch64"
-            ;;
-          *)
-            echo "# 🚨 The Debian architecture \"$deb_arch\" is not recognized!" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-            ;;
-        esac
-        echo "APPIMAGE_ARCH=$APPIMAGE_ARCH" >> "$GITHUB_ENV"
-
-        # Used for the file paths of libraries
-        echo "DEB_HOST_MULTIARCH=$(dpkg-architecture -q DEB_HOST_MULTIARCH)" >> "$GITHUB_ENV"
-
     - name: Package AppImage
       shell: bash
       env:
-        VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
-        BUILD_DIR: build
-        INSTALL_APPIMAGE_DIR: install-appdir
-
-        GPG_PRIVATE_KEY: ${{ inputs.gpg-private-key }}
+        VERSION: ${{ inputs.version }}
+        BUILD_TYPE: ${{ inputs.build-type }}
+        APPDIR: install-appdir
+        APP_ID: io.github.higer1ch.Buckle
+        APPIMAGE: Buckle-Linux-x86_64.AppImage
       run: |
-        cmake --install ${{ env.BUILD_DIR }} --config ${{ inputs.build-type }} --prefix ${{ env.INSTALL_APPIMAGE_DIR }}
-
-        if [ '${{ inputs.gpg-private-key-id }}' != '' ]; then
-          echo "$GPG_PRIVATE_KEY" > privkey.asc
-          gpg --import privkey.asc
-          gpg --export --armor ${{ inputs.gpg-private-key-id }} > pubkey.asc
-        else
-          echo ":warning: Skipped code signing for Linux AppImage, as gpg key was not present." >> $GITHUB_STEP_SUMMARY
-        fi
+        cmake --install build --config "$BUILD_TYPE" --prefix "$APPDIR"
 
         sharun lib4bin \
           --hard-links \
           --with-hooks \
-          --dst-dir "$INSTALL_APPIMAGE_DIR" \
-          "$INSTALL_APPIMAGE_DIR"/bin/* "$QT_PLUGIN_PATH"/*/*.so
+          --dst-dir "$APPDIR" \
+          "$APPDIR"/bin/* "$QT_PLUGIN_PATH"/*/*.so
 
-        cp ~/bin/AppImageUpdate.AppImage "$INSTALL_APPIMAGE_DIR"/bin/
+        cp ~/bin/AppImageUpdate.AppImage "$APPDIR"/bin/
         # FIXME(@getchoo): gamemode doesn't seem to be very portable with DBus. Find a way to make it work!
-        find "$INSTALL_APPIMAGE_DIR" -name '*gamemode*' -exec rm {} +
+        find "$APPDIR" -name '*gamemode*' -exec rm {} +
 
         #disable OpenGL and Vulkan launcher features until https://github.com/VHSgunzo/sharun/issues/35
-        echo "PINECONEMC_DISABLE_GLVULKAN=1" >> "$INSTALL_APPIMAGE_DIR"/.env
+        echo "BUCKLE_DISABLE_GLVULKAN=1" >> "$APPDIR"/.env
         #makes the launcher use portals for file picking
-        echo "QT_QPA_PLATFORMTHEME=xdgdesktopportal" >> "$INSTALL_APPIMAGE_DIR"/.env
-        ln -s io.github.elyprismlauncher.ElyPrismLauncher.metainfo.xml "$INSTALL_APPIMAGE_DIR"/share/metainfo/io.github.elyprismlauncher.ElyPrismLauncher.appdata.xml
-        ln -s share/applications/io.github.elyprismlauncher.ElyPrismLauncher.desktop "$INSTALL_APPIMAGE_DIR"
-        ln -s share/icons/hicolor/256x256/apps/io.github.elyprismlauncher.ElyPrismLauncher.png "$INSTALL_APPIMAGE_DIR"
-        mv "$INSTALL_APPIMAGE_DIR"/{sharun,AppRun}
-        ls -la "$INSTALL_APPIMAGE_DIR"
+        echo "QT_QPA_PLATFORMTHEME=xdgdesktopportal" >> "$APPDIR"/.env
+        ln -s "$APP_ID.metainfo.xml" "$APPDIR/share/metainfo/$APP_ID.appdata.xml"
+        ln -s "share/applications/$APP_ID.desktop" "$APPDIR"
+        ln -s "share/icons/hicolor/256x256/apps/$APP_ID.png" "$APPDIR"
+        mv "$APPDIR"/{sharun,AppRun}
+        ls -la "$APPDIR" "$APPDIR"/bin
 
-        if [[ "${{ github.ref_type }}" == "tag" ]]; then
-          APPIMAGE_DEST="PineconeMC-Linux-$APPIMAGE_ARCH.AppImage"
-        else
-          APPIMAGE_DEST="PineconeMC-Linux-$VERSION-${{ inputs.build-type }}-$APPIMAGE_ARCH.AppImage"
-        fi
+        # ln does not notice a wrong name
+        broken="$(find "$APPDIR" -xtype l)"
+        [[ -z "$broken" ]] || { echo "::error::Broken links: $broken"; exit 1; }
 
+        # the name must stay the same in every release: AppImageUpdate looks for it in the latest one
         mkappimage \
-          --updateinformation "gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest|PineconeMC-Linux-$APPIMAGE_ARCH.AppImage.zsync" \
-          "$INSTALL_APPIMAGE_DIR" \
-          "$APPIMAGE_DEST"
+          --updateinformation "gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|$APPIMAGE.zsync" \
+          "$APPDIR" \
+          "$APPIMAGE"
+        ls -l "$APPIMAGE" "$APPIMAGE.zsync"
 
     - name: Package portable tarball
       shell: bash
       env:
-        BUILD_DIR: build
-
-        INSTALL_PORTABLE_DIR: install-portable
+        VERSION: ${{ inputs.version }}
+        BUILD_TYPE: ${{ inputs.build-type }}
+        PORTABLE: install-portable
       run: |
-        cmake --install ${{ env.BUILD_DIR }} --config ${{ inputs.build-type }} --prefix ${{ env.INSTALL_PORTABLE_DIR }}
-        cmake --install ${{ env.BUILD_DIR }} --config ${{ inputs.build-type }} --prefix ${{ env.INSTALL_PORTABLE_DIR }} --component portable
+        cmake --install build --config "$BUILD_TYPE" --prefix "$PORTABLE"
+        cmake --install build --config "$BUILD_TYPE" --prefix "$PORTABLE" --component portable
 
         sharun lib4bin \
           --with-hooks \
           --hard-links \
-          --dst-dir "$INSTALL_PORTABLE_DIR" \
-          "$INSTALL_PORTABLE_DIR"/bin/* "$QT_PLUGIN_PATH"/*/*.so
+          --dst-dir "$PORTABLE" \
+          "$PORTABLE"/bin/* "$QT_PLUGIN_PATH"/*/*.so
 
         # FIXME(@getchoo): gamemode doesn't seem to be very portable with DBus. Find a way to make it work!
-        find "$INSTALL_PORTABLE_DIR" -name '*gamemode*' -exec rm {} +
+        find "$PORTABLE" -name '*gamemode*' -exec rm {} +
+        cp LICENSE COPYING.md "$PORTABLE"
 
-        for l in $(find ${{ env.INSTALL_PORTABLE_DIR }} -type f -o -type l); do l=${l#$(pwd)/}; l=${l#${{ env.INSTALL_PORTABLE_DIR }}/}; l=${l#./}; echo $l; done > ${{ env.INSTALL_PORTABLE_DIR }}/manifest.txt
-        cd ${{ env.INSTALL_PORTABLE_DIR }}
-        tar -czf ../PineconeMC-portable.tar.gz *
+        # the updater replaces exactly the files of this list
+        (cd "$PORTABLE" && { find . \( -type f -o -type l \) -printf '%P\n'; echo manifest.txt; } | sort -u > ../manifest.txt)
+        mv manifest.txt "$PORTABLE"
+        tar -czf "Buckle-Linux-Portable-$VERSION.tar.gz" -C "$PORTABLE" $(ls -A "$PORTABLE")
 
-    - name: Upload binary tarball
-      uses: actions/upload-artifact@v7
-      with:
-        name: PineconeMC-${{ inputs.artifact-name }}-Qt6-Portable-${{ inputs.version }}-${{ inputs.build-type }}
-        path: PineconeMC-portable.tar.gz
+    - name: Check that the packages start
+      shell: bash
+      env:
+        QT_QPA_PLATFORM: offscreen
+        APPIMAGE_EXTRACT_AND_RUN: 1
+      run: |
+        check() {
+          echo "== $*"
+          "$@" --version
+          # it must still be running when the time is up (exit code 124)
+          code=0
+          timeout 20 "$@" --dir "$(mktemp -d)" > start.log 2>&1 || code=$?
+          tail -n 40 start.log
+          [[ "$code" == 124 ]] || { echo "::error::$1 stopped with code $code"; exit 1; }
+        }
+        check ./Buckle-Linux-x86_64.AppImage
+        mkdir unpacked
+        tar -xzf Buckle-Linux-Portable-*.tar.gz -C unpacked
+        check ./unpacked/Buckle
+
+        { echo '```'; sha256sum Buckle-Linux-*; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload AppImage
       uses: actions/upload-artifact@v7
       with:
-        name: PineconeMC-${{ runner.os }}-${{ inputs.version }}-${{ inputs.build-type }}-${{ env.APPIMAGE_ARCH }}.AppImage
-        path: PineconeMC-${{ runner.os }}-*${{ env.APPIMAGE_ARCH }}.AppImage
+        name: Buckle-Linux-AppImage-${{ inputs.version }}
+        path: |
+          Buckle-Linux-x86_64.AppImage
+          Buckle-Linux-x86_64.AppImage.zsync
+        if-no-files-found: error
 
-    - name: Upload AppImage Zsync
+    - name: Upload portable tarball
       uses: actions/upload-artifact@v7
       with:
-        name: PineconeMC-${{ runner.os }}-${{ inputs.version }}-${{ inputs.build-type }}-${{ env.APPIMAGE_ARCH }}.AppImage.zsync
-        path: PineconeMC-${{ runner.os }}-*${{ env.APPIMAGE_ARCH }}.AppImage.zsync
+        name: Buckle-Linux-Portable-${{ inputs.version }}
+        path: Buckle-Linux-Portable-*.tar.gz
+        if-no-files-found: error
