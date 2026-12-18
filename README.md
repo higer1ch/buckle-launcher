@@ -7,6 +7,8 @@
   It is <b>not</b> endorsed by or affiliated with PineconeMC, Prism Launcher, Ely.by or TLauncher.
 </p>
 
+<p align="center"><img alt="The main window of Buckle" src="docs/screenshots/main-window.png" width="800"></p>
+
 ## Что это
 
 Лаунчер Minecraft для тех, кто переходит с TLauncher. От PineconeMC отличается тем, что:
@@ -31,6 +33,17 @@
 - Automatically selected servers are kept when the settings are closed.
 
 Ely.by, Microsoft and offline accounts work right away. The Microsoft login uses the client ID of Prism Launcher, so Microsoft shows that name when you sign in. CurseForge is unavailable until you enter your own API key in the settings (Services page).
+
+## Screenshots
+
+<p align="center">
+  <img alt="Add Instance: Horizon" src="docs/screenshots/add-horizon.png" width="800"><br />
+  <i>Add Instance → Horizon</i>
+</p>
+<p align="center">
+  <img alt="Horizon's mod catalog" src="docs/screenshots/horizon-catalog.png" width="800"><br />
+  <i>Horizon's mod catalog, checked against its signed index</i>
+</p>
 
 ## Installation
 
