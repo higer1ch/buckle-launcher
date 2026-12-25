@@ -16,7 +16,7 @@
 - **переносит сборки из TLauncher**: моды, настройки, миры, ресурспаки. Сам TLauncher при этом не меняется;
 - **переносит сборки из официального лаунчера**: версию, загрузчик модов, миры, моды, настройки и память. Официальный лаунчер тоже не меняется;
 - **показывает скины TLauncher**: мод скинов ставится сам, если включить галочку. Нужен Fabric, Quilt или Forge;
-- офлайн-аккаунт добавляется сразу, по одному нику, входы через Ely.by и Microsoft тоже работают. Каталог CurseForge пока недоступен: для него нужен свой ключ (раздел «Службы» в настройках);
+- офлайн-аккаунт добавляется сразу, по одному нику, входы через Ely.by и Microsoft тоже работают. Каталог CurseForge тоже доступен сразу, свой ключ можно указать в разделе «Службы» в настройках;
 - **красивый вид главного окна**: кожаный ремень, кнопка «Играть» в виде пряжки, скриншоты сборок на фоне и кот. Разделы открываются в том же окне, есть шесть палитр. У новых пользователей включён сразу, переключается в «Параметры» → «Внешний вид»;
 - своя тема пиксельных иконок «Buckle». Остальные темы остались в настройках;
 - **Horizon** — Minecraft 26.3, заново написанный на Rust проектом [Horizon](https://github.com/horizon-rust/horizon): «Добавить сборку» → Horizon. Buckle сам скачивает Horizon, проверяет подписи и готовит игру из ваших файлов Minecraft. Есть каталог модов, шейдеров и ресурспаков Horizon. Запускается только с аккаунтом Microsoft, на котором куплен Minecraft: Java Edition. Нативные моды Horizon пока не поддерживаются;
@@ -32,7 +32,7 @@
 - **Horizon**: Add Instance → Horizon makes an instance of [Horizon](https://github.com/horizon-rust/horizon), Minecraft 26.3 rewritten in Rust by the Horizon project. Buckle downloads it from Horizon's signed release list, prepares it from the player's own Minecraft files and launches it with the session on standard input. Mods, shader packs and resource packs come from Horizon's signed mod index; native mods are not supported yet. It starts only with a Microsoft account that owns Minecraft: Java Edition. Horizon is not part of this repository and is not affiliated with it.
 - Automatically selected servers are kept when the settings are closed.
 
-Ely.by, Microsoft and offline accounts work right away. The Microsoft login uses the client ID of Prism Launcher, so Microsoft shows that name when you sign in. CurseForge is unavailable until you enter your own API key in the settings (Services page).
+Ely.by, Microsoft and offline accounts work right away. The Microsoft login uses the client ID of Prism Launcher, so Microsoft shows that name when you sign in. CurseForge works right away too; you can set your own API key in the settings (Services page).
 
 ## Screenshots
 
